@@ -270,6 +270,13 @@ window.NAUTILUS = window.NAUTILUS || {};
 
     gameState.currentLevelIndex = index;
     gameState.levelElapsed = 0;
+    gameState.dispersion = 0.65;
+    dispersionSliderEl.value = "65";
+    dispersionValueEl.textContent = "65%";
+    const firstPrism = level.prisms && level.prisms[0];
+    gameState.mousePos = firstPrism
+      ? { x: firstPrism.x, y: firstPrism.y }
+      : { x: 480, y: 260 };
     gameState.patternId = N.ABSORPTION_PATTERNS[level.initialPattern]
       ? level.initialPattern
       : "tidal";

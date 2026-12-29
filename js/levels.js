@@ -13,8 +13,8 @@ NAUTILUS.LEVELS = [
     title: "The Abyssal Trench",
     depth: "1,420 m",
     description:
-      "Training dive: click C2 once to match MID ballast, then focus both beacons with the starting CYAN and TIDAL beam.",
-    hint: "C2 once → MID • Click each beacon to focus • Keep CYAN + TIDAL",
+      "Training dive: open the chamber link, aim through the prism, and match each elemental lock's absorption lines.",
+    hint: "C2 once → MID • Keep beam on prism • TIDAL → Hydro • ABYSSAL → Pyro",
     initialWavelength: "cyan",
     initialPattern: "tidal",
     chambers: [
@@ -29,9 +29,14 @@ NAUTILUS.LEVELS = [
     },
     obstacles: [],
     mirrors: [],
-    prisms: [],
+    prisms: [
+      { x: 500, y: 260, radius: 26, angle: 0 },
+    ],
     filters: [],
-    locks: [],
+    locks: [
+      { id: "lock_hydro", x: 620, y: 249, radius: 18, wavelength: "cyan", patternId: "tidal", label: "Hydro Lock" },
+      { id: "lock_pyro", x: 620, y: 294, radius: 18, wavelength: "amber", patternId: "abyssal", label: "Pyro Lock" },
+    ],
     lightPaths: [],
     vents: [
       { x: 235, y: 510, width: 46, height: 54, style: "mineral" },
@@ -40,20 +45,22 @@ NAUTILUS.LEVELS = [
     targets: [
       {
         id: "t_trench_1",
-        x: 640,
-        y: 190,
+        x: 790,
+        y: 229,
         radius: 23,
         wavelength: "cyan",
         patternId: "tidal",
+        requiredLock: "lock_hydro",
         label: "Trench Beacon 1",
       },
       {
         id: "t_trench_2",
-        x: 810,
-        y: 330,
+        x: 790,
+        y: 356,
         radius: 23,
-        wavelength: "cyan",
-        patternId: "tidal",
+        wavelength: "amber",
+        patternId: "abyssal",
+        requiredLock: "lock_pyro",
         label: "Trench Beacon 2",
       },
     ],
