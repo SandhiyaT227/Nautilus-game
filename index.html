@@ -20,16 +20,24 @@
 
       <div class="hud-stats">
         <div class="stat-pill">
-          <span class="stat-label">DEPTH</span>
-          <span class="stat-value" id="depthValue">1,420 m</span>
+          <span class="stat-label">LEVEL</span>
+          <span class="stat-value" id="levelValue">01 / 02</span>
         </div>
         <div class="stat-pill">
-          <span class="stat-label">NODES</span>
+          <span class="stat-label">OBJECTIVES</span>
           <span class="stat-value" id="nodesValue">0 / 2</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">TIME</span>
+          <span class="stat-value" id="timeValue">00:00</span>
         </div>
         <div class="stat-pill">
           <span class="stat-label">SCORE</span>
           <span class="stat-value" id="scoreValue">0</span>
+        </div>
+        <div class="stat-pill depth-pill">
+          <span class="stat-label">DEPTH</span>
+          <span class="stat-value" id="depthValue">1,420 m</span>
         </div>
       </div>
 
@@ -40,7 +48,18 @@
       </div>
     </header>
 
-      <!-- Main Game Viewport -->
+    <section class="mission-bar" aria-label="Mission status">
+      <div class="mission-copy">
+        <span class="mission-label">MISSION</span>
+        <span class="mission-objective">Resonate all crystal beacons</span>
+      </div>
+      <div class="game-status" id="gameStatus" data-state="ready" role="status" aria-live="polite">
+        <span class="status-indicator"></span>
+        <span id="gameStatusText">READY</span>
+      </div>
+    </section>
+
+    <!-- Main Game Viewport -->
     <main class="viewport-frame">
       <canvas id="gameCanvas" width="960" height="520"></canvas>
 

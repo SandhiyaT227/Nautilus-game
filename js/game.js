@@ -10,9 +10,13 @@ window.NAUTILUS = window.NAUTILUS || {};
 
   // UI Elements
   const levelTitleEl = document.getElementById("levelTitle");
+  const levelValueEl = document.getElementById("levelValue");
   const depthValueEl = document.getElementById("depthValue");
   const nodesValueEl = document.getElementById("nodesValue");
   const scoreValueEl = document.getElementById("scoreValue");
+  const timeValueEl = document.getElementById("timeValue");
+  const gameStatusEl = document.getElementById("gameStatus");
+  const gameStatusTextEl = document.getElementById("gameStatusText");
   const wavelengthReadoutEl = document.getElementById("wavelengthReadout");
   const spectrumMarkerEl = document.getElementById("spectrumMarker");
   const hintTextEl = document.getElementById("hintText");
@@ -87,6 +91,8 @@ window.NAUTILUS = window.NAUTILUS || {};
     currentLevelIndex: 0,
     score: 0,
     elapsed: 0,
+    levelElapsed: 0,
+    modeBeforeLevelSelect: N.GAME_STATES.MENU,
     nautilus: null,
     chambers: [],
     obstacles: [],
@@ -146,6 +152,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     if (!level) return;
 
     gameState.currentLevelIndex = index;
+    gameState.levelElapsed = 0;
     gameState.nautilus = new N.Entities.NautilusVessel(
       level.nautilus,
       level.initialWavelength
@@ -166,17 +173,21 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameState.activeOptical = null;
 
     levelTitleEl.textContent = `${level.sector} — ${level.title}`;
+    levelValueEl.textContent = `${String(index + 1).padStart(2, "0")} / ${String(
+      N.LEVELS.length
+    ).padStart(2, "0")}`;
     depthValueEl.textContent = level.depth;
     hintTextEl.textContent = level.hint;
 
     setWavelength(level.initialWavelength);
     updateHudStats();
+    updateTimer();
   }
 
   function updateHudStats() {
     const lockedCount = gameState.targets.filter((t) => t.locked).length;
     nodesValueEl.textContent = `${lockedCount} / ${gameState.targets.length}`;
-    scoreValueEl.textContent = `${gameState.score}`;
+    scoreValueEl.textContent = gameState.score.toLocaleString();
 
     if (locksStripEl) {
       locksStripEl.innerHTML = "";
@@ -194,6 +205,32 @@ window.NAUTILUS = window.NAUTILUS || {};
     }
   }
 
+  function updateTimer() {
+    const totalSeconds = Math.floor(gameState.levelElapsed);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const display = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(
+      2,
+      "0"
+    )}`;
+    if (timeValueEl.textContent !== display) {
+      timeValueEl.textContent = display;
+    }
+  }
+
+  function updateGameStatus() {
+    const statusByMode = {
+      [N.GAME_STATES.MENU]: ["READY", "ready"],
+      [N.GAME_STATES.PLAYING]: ["IN DIVE", "playing"],
+      [N.GAME_STATES.PAUSED]: ["PAUSED", "paused"],
+      [N.GAME_STATES.LEVEL_COMPLETE]: ["SECTOR COMPLETE", "complete"],
+      [N.GAME_STATES.GAME_COMPLETE]: ["EXPEDITION COMPLETE", "complete"],
+    };
+    const [label, state] = statusByMode[gameState.mode];
+    gameStatusTextEl.textContent = label;
+    gameStatusEl.dataset.state = state;
+  }
+
   function buildLevelSelectCards() {
     levelCardsEl.innerHTML = "";
     N.LEVELS.forEach((lvl, idx) => {
@@ -207,6 +244,7 @@ window.NAUTILUS = window.NAUTILUS || {};
       card.addEventListener("click", () => {
         loadLevel(idx);
         gameState.mode = N.GAME_STATES.PLAYING;
+        updateGameStatus();
         setOverlay(null);
       });
       levelCardsEl.appendChild(card);
@@ -297,6 +335,7 @@ window.NAUTILUS = window.NAUTILUS || {};
   btnStartGame.addEventListener("click", () => {
     loadLevel(0);
     gameState.mode = N.GAME_STATES.PLAYING;
+    updateGameStatus();
     setOverlay(null);
     audio.playTone(440, 0.14, "sine", 0.06);
   });
@@ -304,6 +343,7 @@ window.NAUTILUS = window.NAUTILUS || {};
   btnReset.addEventListener("click", () => {
     loadLevel(gameState.currentLevelIndex);
     gameState.mode = N.GAME_STATES.PLAYING;
+    updateGameStatus();
     setOverlay(null);
   });
 
@@ -313,12 +353,23 @@ window.NAUTILUS = window.NAUTILUS || {};
   });
 
   btnLevelSelect.addEventListener("click", () => {
+    if (gameState.mode === N.GAME_STATES.PAUSED) return;
     buildLevelSelectCards();
+    gameState.modeBeforeLevelSelect = gameState.mode;
+    gameState.mode = N.GAME_STATES.PAUSED;
+    updateGameStatus();
     setOverlay(levelOverlay);
   });
 
   btnCloseLevels.addEventListener("click", () => {
-    setOverlay(gameState.mode === N.GAME_STATES.MENU ? menuOverlay : null);
+    gameState.mode = gameState.modeBeforeLevelSelect;
+    updateGameStatus();
+    const overlayByMode = {
+      [N.GAME_STATES.MENU]: menuOverlay,
+      [N.GAME_STATES.LEVEL_COMPLETE]: levelCompleteOverlay,
+      [N.GAME_STATES.GAME_COMPLETE]: levelCompleteOverlay,
+    };
+    setOverlay(overlayByMode[gameState.mode] || null);
   });
 
   btnNextLevel.addEventListener("click", () => {
@@ -326,11 +377,14 @@ window.NAUTILUS = window.NAUTILUS || {};
     if (nextIdx < N.LEVELS.length) {
       loadLevel(nextIdx);
       gameState.mode = N.GAME_STATES.PLAYING;
+      updateGameStatus();
       setOverlay(null);
     } else {
       loadLevel(0);
       gameState.score = 0;
       gameState.mode = N.GAME_STATES.PLAYING;
+      updateHudStats();
+      updateGameStatus();
       setOverlay(null);
     }
   });
@@ -338,6 +392,7 @@ window.NAUTILUS = window.NAUTILUS || {};
   btnReplayLevel.addEventListener("click", () => {
     loadLevel(gameState.currentLevelIndex);
     gameState.mode = N.GAME_STATES.PLAYING;
+    updateGameStatus();
     setOverlay(null);
   });
 
@@ -356,6 +411,7 @@ window.NAUTILUS = window.NAUTILUS || {};
       completeSummaryEl.textContent = `All crystal beacons in "${lvl.title}" are locked. Ready to descend to Sector 02.`;
       btnNextLevel.textContent = "Descend to Sector 02";
     }
+    updateGameStatus();
     setOverlay(levelCompleteOverlay);
   }
 
@@ -373,6 +429,8 @@ window.NAUTILUS = window.NAUTILUS || {};
     }
 
     if (gameState.mode !== N.GAME_STATES.PLAYING) return;
+    gameState.levelElapsed += dt;
+    updateTimer();
 
     gameState.nautilus.update(
       dt,
@@ -431,5 +489,6 @@ window.NAUTILUS = window.NAUTILUS || {};
 
   // Initialize first level behind the menu overlay so the canvas is alive on load
   loadLevel(0);
+  updateGameStatus();
   requestAnimationFrame(loop);
 })(window.NAUTILUS);

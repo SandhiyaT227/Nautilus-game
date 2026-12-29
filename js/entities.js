@@ -8,57 +8,105 @@ window.NAUTILUS = window.NAUTILUS || {};
     constructor(config, initialWavelength) {
       this.x = config.x;
       this.y = config.y;
+      this.vx = 0;
+      this.vy = 0;
       this.angle = config.angle || 0;
       this.turretAngle = 0;
       this.wavelength = initialWavelength || "cyan";
       this.bounds = config.bounds || { minX: 60, maxX: 900, minY: 60, maxY: 500 };
       this.radius = 28;
-      this.speed = 185;
+      this.speed = 210;
+      this.accel = 1150;
+      this.drag = 7.5;
+      this.targetPos = null;
       this.bobPhase = 0;
+    }
+
+    setWaypoint(x, y) {
+      this.targetPos = {
+        x: Math.max(this.bounds.minX, Math.min(this.bounds.maxX, x)),
+        y: Math.max(this.bounds.minY, Math.min(this.bounds.maxY, y)),
+      };
+    }
+
+    isBlockedAt(nx, ny, obstacles) {
+      for (const obs of obstacles) {
+        if (Math.hypot(nx - obs.x, ny - obs.y) < this.radius + obs.radius + 4) {
+          return true;
+        }
+      }
+      return false;
     }
 
     update(dt, keys, mousePos, obstacles) {
       this.bobPhase += dt * 2.2;
 
-      let vx = 0;
-      let vy = 0;
-      if (keys["KeyW"] || keys["ArrowUp"]) vy -= 1;
-      if (keys["KeyS"] || keys["ArrowDown"]) vy += 1;
-      if (keys["KeyA"] || keys["ArrowLeft"]) vx -= 1;
-      if (keys["KeyD"] || keys["ArrowRight"]) vx += 1;
+      let ix = 0;
+      let iy = 0;
+      if (keys["KeyW"] || keys["ArrowUp"]) iy -= 1;
+      if (keys["KeyS"] || keys["ArrowDown"]) iy += 1;
+      if (keys["KeyA"] || keys["ArrowLeft"]) ix -= 1;
+      if (keys["KeyD"] || keys["ArrowRight"]) ix += 1;
 
-      if (vx !== 0 || vy !== 0) {
-        const len = Math.hypot(vx, vy);
-        vx /= len;
-        vy /= len;
-
-        const nextX = Math.max(
-          this.bounds.minX,
-          Math.min(this.bounds.maxX, this.x + vx * this.speed * dt)
-        );
-        const nextY = Math.max(
-          this.bounds.minY,
-          Math.min(this.bounds.maxY, this.y + vy * this.speed * dt)
-        );
-
-        // Simple circle collision against obstacles
-        let blocked = false;
-        for (const obs of obstacles) {
-          const dist = Math.hypot(nextX - obs.x, nextY - obs.y);
-          if (dist < this.radius + obs.radius + 4) {
-            blocked = true;
-            break;
-          }
+      if (ix !== 0 || iy !== 0) {
+        // Manual keyboard input cancels click-to-pilot waypoint
+        this.targetPos = null;
+        const len = Math.hypot(ix, iy);
+        ix /= len;
+        iy /= len;
+      } else if (this.targetPos) {
+        const dx = this.targetPos.x - this.x;
+        const dy = this.targetPos.y - this.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 6) {
+          ix = dx / dist;
+          iy = dy / dist;
+        } else {
+          this.targetPos = null;
         }
-        if (!blocked) {
-          this.x = nextX;
-          this.y = nextY;
+      }
+
+      if (ix !== 0 || iy !== 0) {
+        this.vx += ix * this.accel * dt;
+        this.vy += iy * this.accel * dt;
+        const speedNow = Math.hypot(this.vx, this.vy);
+        if (speedNow > this.speed) {
+          this.vx = (this.vx / speedNow) * this.speed;
+          this.vy = (this.vy / speedNow) * this.speed;
         }
+      } else {
+        const damp = Math.exp(-this.drag * dt);
+        this.vx *= damp;
+        this.vy *= damp;
+        if (Math.hypot(this.vx, this.vy) < 1) {
+          this.vx = 0;
+          this.vy = 0;
+        }
+      }
+
+      // Axis-separated movement for smooth obstacle sliding
+      const tryX = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, this.x + this.vx * dt));
+      if (!this.isBlockedAt(tryX, this.y, obstacles)) {
+        this.x = tryX;
+      } else {
+        this.vx = 0;
+      }
+
+      const tryY = Math.max(this.bounds.minY, Math.min(this.bounds.maxY, this.y + this.vy * dt));
+      if (!this.isBlockedAt(this.x, tryY, obstacles)) {
+        this.y = tryY;
+      } else {
+        this.vy = 0;
       }
 
       if (mousePos) {
         const emitter = this.getEmitterOrigin();
-        this.turretAngle = Math.atan2(mousePos.y - emitter.y, mousePos.x - emitter.x);
+        const targetAngle = Math.atan2(mousePos.y - emitter.y, mousePos.x - emitter.x);
+        // Smooth angular interpolation (shortest path)
+        let diff = targetAngle - this.turretAngle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        this.turretAngle += diff * Math.min(1, dt * 22);
       }
     }
 
@@ -79,6 +127,7 @@ window.NAUTILUS = window.NAUTILUS || {};
       this.angle = config.angle || 0;
       this.hovered = false;
       this.dragging = false;
+      this.selected = false;
     }
 
     getEndpoints() {
@@ -106,6 +155,7 @@ window.NAUTILUS = window.NAUTILUS || {};
       this.angle = config.angle || 0;
       this.hovered = false;
       this.dragging = false;
+      this.selected = false;
     }
 
     containsPoint(px, py, pad = 14) {
