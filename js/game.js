@@ -331,7 +331,8 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameState.activeOptical = null;
 
     levelTitleEl.textContent = `${level.sector} — ${level.title}`;
-    objectiveLabelEl.textContent = gameState.locks.length > 0 ? "LOCKS OPEN" : "BEACONS";
+    objectiveLabelEl.textContent =
+      gameState.locks.length > 0 ? "LOCKS OPEN" : "BEACONS";
     missionObjectiveEl.textContent =
       level.objective ||
       (gameState.locks.length > 0
@@ -684,16 +685,18 @@ window.NAUTILUS = window.NAUTILUS || {};
   function handleLevelComplete() {
     audio.playLevelComplete();
     const isFinal = gameState.currentLevelIndex >= N.LEVELS.length - 1;
+    const lvl = N.LEVELS[gameState.currentLevelIndex];
     if (isFinal) {
       gameState.mode = N.GAME_STATES.GAME_COMPLETE;
       completeHeadingEl.textContent = "EXPEDITION VICTORY!";
-      completeSummaryEl.textContent = `Every elemental lock across both sectors is open. Final Score: ${gameState.score}.`;
+      completeSummaryEl.textContent = `${lvl.completionCondition || "All locks in this sector are open."} Expedition complete. Final Score: ${gameState.score}.`;
       btnNextLevel.textContent = "Play Again from Sector 01";
     } else {
       gameState.mode = N.GAME_STATES.LEVEL_COMPLETE;
-      const lvl = N.LEVELS[gameState.currentLevelIndex];
       completeHeadingEl.textContent = `${lvl.sector.toUpperCase()} VICTORY!`;
-      completeSummaryEl.textContent = `${lvl.completionCondition || "All elemental locks are open."} Ready to descend to Sector 02.`;
+      completeSummaryEl.textContent = `${
+        lvl.completionCondition || "All elemental locks are open."
+      } Ready to descend to Sector 02.`;
       btnNextLevel.textContent = "Descend to Sector 02";
     }
     updateGameStatus();
