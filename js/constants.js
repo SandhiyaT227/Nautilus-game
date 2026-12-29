@@ -4,7 +4,7 @@
 window.NAUTILUS = window.NAUTILUS || {};
 
 NAUTILUS.CANVAS_WIDTH = 960;
-NAUTILUS.CANVAS_HEIGHT = 560;
+NAUTILUS.CANVAS_HEIGHT = 520;
 
 NAUTILUS.MAX_RAY_BOUNCES = 8;
 NAUTILUS.MAX_RAY_DISTANCE = 1400;
@@ -13,6 +13,7 @@ NAUTILUS.WAVELENGTHS = {
   cyan: {
     id: "cyan",
     name: "CYAN",
+    element: "HYDRO",
     nm: 480,
     color: "#2cf5ff",
     glow: "rgba(44, 245, 255, 0.55)",
@@ -22,6 +23,7 @@ NAUTILUS.WAVELENGTHS = {
   amber: {
     id: "amber",
     name: "AMBER",
+    element: "PYRO",
     nm: 590,
     color: "#ffae2b",
     glow: "rgba(255, 174, 43, 0.55)",
@@ -31,6 +33,7 @@ NAUTILUS.WAVELENGTHS = {
   emerald: {
     id: "emerald",
     name: "EMERALD",
+    element: "BIO",
     nm: 530,
     color: "#38f289",
     glow: "rgba(56, 242, 137, 0.55)",
@@ -40,6 +43,7 @@ NAUTILUS.WAVELENGTHS = {
   violet: {
     id: "violet",
     name: "VIOLET",
+    element: "AETHER",
     nm: 410,
     color: "#b96bff",
     glow: "rgba(185, 107, 255, 0.55)",

@@ -102,9 +102,14 @@ window.NAUTILUS = window.NAUTILUS || {};
     constructor(config) {
       this.x = config.x;
       this.y = config.y;
-      this.radius = config.radius || 30;
+      this.radius = config.radius || 28;
       this.angle = config.angle || 0;
       this.hovered = false;
+      this.dragging = false;
+    }
+
+    containsPoint(px, py, pad = 14) {
+      return Math.hypot(px - this.x, py - this.y) <= this.radius + pad;
     }
 
     getVertices() {
@@ -142,28 +147,75 @@ window.NAUTILUS = window.NAUTILUS || {};
     }
   }
 
-  class TargetNode {
+  class ElementalLock {
     constructor(config) {
+      this.id = config.id;
       this.x = config.x;
       this.y = config.y;
-      this.radius = config.radius || 24;
+      this.radius = config.radius || 18;
       this.wavelength = config.wavelength;
-      this.label = config.label || "Spectral Node";
-      this.resonance = 0; // 0.0 to 1.0
-      this.locked = false;
+      this.label = config.label || "Elemental Lock";
+      this.charge = 0;
+      this.unlocked = false;
       this.hitThisFrame = false;
       this.pulsePhase = Math.random() * Math.PI * 2;
     }
 
     update(dt) {
+      this.pulsePhase += dt * 3.0;
+      if (this.unlocked) {
+        this.charge = 1;
+        this.hitThisFrame = false;
+        return false;
+      }
+
+      let justUnlocked = false;
+      if (this.hitThisFrame) {
+        this.charge = Math.min(1, this.charge + dt * 1.6);
+        if (this.charge >= 1) {
+          this.unlocked = true;
+          justUnlocked = true;
+        }
+      } else {
+        this.charge = Math.max(0, this.charge - dt * 0.4);
+      }
+      this.hitThisFrame = false;
+      return justUnlocked;
+    }
+  }
+
+  class TargetNode {
+    constructor(config) {
+      this.id = config.id;
+      this.x = config.x;
+      this.y = config.y;
+      this.radius = config.radius || 24;
+      this.wavelength = config.wavelength;
+      this.requiredLock = config.requiredLock || null;
+      this.label = config.label || "Spectral Node";
+      this.resonance = 0; // 0.0 to 1.0
+      this.locked = false;
+      this.hitThisFrame = false;
+      this.shielded = Boolean(config.requiredLock);
+      this.pulsePhase = Math.random() * Math.PI * 2;
+    }
+
+    update(dt, lockMap) {
       this.pulsePhase += dt * 3.2;
+      if (this.requiredLock && lockMap && lockMap[this.requiredLock]) {
+        this.shielded = !lockMap[this.requiredLock].unlocked;
+      } else {
+        this.shielded = false;
+      }
+
       if (this.locked) {
         this.resonance = 1;
+        this.hitThisFrame = false;
         return false;
       }
 
       let justLocked = false;
-      if (this.hitThisFrame) {
+      if (this.hitThisFrame && !this.shielded) {
         this.resonance = Math.min(1, this.resonance + dt * 0.95);
         if (this.resonance >= 1) {
           this.locked = true;
@@ -294,6 +346,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     Mirror,
     Prism,
     SpectralFilter,
+    ElementalLock,
     TargetNode,
     AmbientParticle,
     HydrothermalVent,

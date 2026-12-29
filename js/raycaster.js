@@ -146,6 +146,16 @@ window.NAUTILUS = window.NAUTILUS || {};
       const endX = closest.hit ? closest.hit.x : ray.ox + ray.dx * N.MAX_RAY_DISTANCE;
       const endY = closest.hit ? closest.hit.y : ray.oy + ray.dy * N.MAX_RAY_DISTANCE;
 
+      // Check pass-through Elemental Locks along this segment
+      if (levelState.locks) {
+        for (const lock of levelState.locks) {
+          const hit = intersectRayCircle(ray.ox, ray.oy, ray.dx, ray.dy, lock.x, lock.y, lock.radius + 3);
+          if (hit && hit.t <= closest.t && lock.wavelength === ray.wavelength) {
+            lock.hitThisFrame = true;
+          }
+        }
+      }
+
       segments.push({
         x1: ray.ox,
         y1: ray.oy,
@@ -200,10 +210,11 @@ window.NAUTILUS = window.NAUTILUS || {};
       } else if (closest.type === "prism") {
         const prism = closest.entity;
         const baseAngle = Math.atan2(ray.dy, ray.dx);
+        const steer = Math.sin(prism.angle) * 0.36;
         const splitOffset = 0.44; // ~25 degrees dispersion
         impacts.push({ x: prism.x, y: prism.y, color: waveColor });
 
-        for (const offset of [-splitOffset, splitOffset]) {
+        for (const offset of [-splitOffset + steer, splitOffset + steer]) {
           const outAngle = baseAngle + offset;
           const outDx = Math.cos(outAngle);
           const outDy = Math.sin(outAngle);

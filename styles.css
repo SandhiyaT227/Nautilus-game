@@ -22,20 +22,23 @@ body {
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   background: radial-gradient(circle at 50% 20%, #0b2239 0%, var(--bg-abyss) 75%);
   color: var(--text-main);
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 12px;
+  padding: 8px 12px;
   user-select: none;
 }
 
 .app-shell {
   width: 100%;
-  max-width: 988px;
+  max-width: 1020px;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 /* Top HUD */
@@ -149,6 +152,11 @@ body {
 /* Viewport & Canvas */
 .viewport-frame {
   position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   border: 3px solid var(--brass-mid);
   border-radius: 12px;
   overflow: hidden;
@@ -159,22 +167,65 @@ body {
 #gameCanvas {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
   cursor: crosshair;
 }
 
-/* Spectroscope Dock */
-.spectroscope-dock {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  background: rgba(6, 16, 28, 0.86);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(166, 124, 55, 0.7);
-  border-radius: 8px;
-  padding: 8px 10px;
-  width: 288px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+/* Bottom Single-Screen Console */
+.control-console {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.spectroscope-dock,
+.chamber-status-panel {
+  background: linear-gradient(180deg, #0d1f33 0%, #07121e 100%);
+  border: 2px solid var(--brass-mid);
+  border-radius: 10px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+.chamber-status-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hint-inline {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.locks-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.lock-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(4, 11, 20, 0.75);
+  border: 1px solid rgba(138, 164, 191, 0.3);
+  color: var(--text-muted);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+.lock-pill.unlocked {
+  color: var(--text-main);
+  border-color: var(--brass-light);
+  box-shadow: 0 0 10px rgba(44, 245, 255, 0.2);
 }
 
 .dock-header {

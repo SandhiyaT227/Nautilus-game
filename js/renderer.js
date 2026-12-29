@@ -393,17 +393,184 @@ window.NAUTILUS = window.NAUTILUS || {};
     }
   }
 
+  function drawChambers(ctx, chambers, nautilus) {
+    if (!chambers) return;
+    ctx.save();
+    for (const ch of chambers) {
+      // Subtle chamber glass panel tint
+      ctx.fillStyle = "rgba(8, 24, 42, 0.24)";
+      ctx.strokeStyle = "rgba(166, 124, 55, 0.38)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(ch.x, ch.y, ch.w, ch.h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Corner brass rivets
+      const corners = [
+        [ch.x + 8, ch.y + 8],
+        [ch.x + ch.w - 8, ch.y + 8],
+        [ch.x + 8, ch.y + ch.h - 8],
+        [ch.x + ch.w - 8, ch.y + ch.h - 8],
+      ];
+      ctx.fillStyle = "rgba(226, 190, 116, 0.45)";
+      for (const [cx, cy] of corners) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Chamber header label
+      ctx.fillStyle = "rgba(226, 190, 116, 0.72)";
+      ctx.font = "700 10px Segoe UI, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(ch.label, ch.x + 16, ch.y + 18);
+    }
+
+    // Interactive pilot zone indicator in Chamber I
+    if (nautilus && nautilus.bounds) {
+      const b = nautilus.bounds;
+      ctx.setLineDash([5, 6]);
+      ctx.strokeStyle = "rgba(44, 245, 255, 0.16)";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(
+        b.minX - 24,
+        b.minY - 22,
+        b.maxX - b.minX + 48,
+        b.maxY - b.minY + 44
+      );
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  function drawLightPaths(ctx, lightPaths, lockMap, time) {
+    if (!lightPaths) return;
+    ctx.save();
+    for (const lp of lightPaths) {
+      const lock = lockMap ? lockMap[lp.fromLock] : null;
+      const active = lock && lock.unlocked;
+      const wave = lock ? N.WAVELENGTHS[lock.wavelength] : N.WAVELENGTHS.cyan;
+
+      ctx.beginPath();
+      lp.points.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt[0], pt[1]);
+        else ctx.lineTo(pt[0], pt[1]);
+      });
+
+      if (active) {
+        ctx.strokeStyle = wave.glow;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        ctx.setLineDash([10, 8]);
+        ctx.lineDashOffset = -time * 42;
+        ctx.strokeStyle = wave.color;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        ctx.setLineDash([4, 6]);
+        ctx.strokeStyle = "rgba(138, 164, 191, 0.2)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawInteractiveAreas(ctx, mirrors, prisms) {
+    ctx.save();
+    const items = [
+      ...mirrors.map((m) => ({ x: m.x, y: m.y, r: m.length / 2 + 10, active: m.hovered || m.dragging })),
+      ...prisms.map((p) => ({ x: p.x, y: p.y, r: p.radius + 14, active: p.hovered || p.dragging })),
+    ];
+
+    for (const item of items) {
+      ctx.setLineDash([3, 5]);
+      ctx.strokeStyle = item.active ? "rgba(44, 245, 255, 0.55)" : "rgba(226, 190, 116, 0.22)";
+      ctx.lineWidth = item.active ? 1.8 : 1;
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, item.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (item.active) {
+        ctx.fillStyle = "rgba(44, 245, 255, 0.85)";
+        ctx.font = "700 9px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("DRAG TO ROTATE", item.x, item.y + item.r + 12);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawLocks(ctx, locks) {
+    if (!locks) return;
+    for (const lk of locks) {
+      const wave = N.WAVELENGTHS[lk.wavelength];
+      ctx.save();
+
+      // Charge ring
+      if (lk.charge > 0) {
+        ctx.strokeStyle = wave.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(lk.x, lk.y, lk.radius + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * lk.charge);
+        ctx.stroke();
+      }
+
+      // Diamond lock housing
+      ctx.translate(lk.x, lk.y);
+      ctx.shadowColor = wave.color;
+      ctx.shadowBlur = lk.unlocked ? 18 : 6;
+      ctx.fillStyle = lk.unlocked ? wave.color : "rgba(8, 22, 36, 0.92)";
+      ctx.strokeStyle = lk.unlocked ? "#ffffff" : wave.color;
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -lk.radius);
+      ctx.lineTo(lk.radius, 0);
+      ctx.lineTo(0, lk.radius);
+      ctx.lineTo(-lk.radius, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Element label
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = lk.unlocked ? "#04111f" : wave.color;
+      ctx.font = "700 8px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(lk.unlocked ? "OPEN" : wave.element, 0, 0);
+
+      ctx.restore();
+    }
+  }
+
   function drawTargets(ctx, targets) {
     for (const t of targets) {
       const wave = N.WAVELENGTHS[t.wavelength];
       ctx.save();
 
       // Outer resonance progress ring
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+      ctx.strokeStyle = t.shielded ? "rgba(255, 110, 110, 0.28)" : "rgba(255, 255, 255, 0.12)";
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.arc(t.x, t.y, t.radius + 9, 0, Math.PI * 2);
       ctx.stroke();
+
+      if (t.shielded) {
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "rgba(255, 130, 130, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.radius + 14, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       if (t.resonance > 0) {
         ctx.strokeStyle = wave.color;
@@ -596,10 +763,14 @@ window.NAUTILUS = window.NAUTILUS || {};
     drawDrifters(ctx, state.drifters);
     drawVents(ctx, state.vents);
     drawParticles(ctx, state.particles);
+    drawChambers(ctx, state.chambers, state.nautilus);
+    drawLightPaths(ctx, state.lightPaths, state.lockMap, time);
+    drawInteractiveAreas(ctx, state.mirrors, state.prisms);
     drawObstacles(ctx, state.obstacles);
     drawFilters(ctx, state.filters, time);
     drawPrisms(ctx, state.prisms);
     drawMirrors(ctx, state.mirrors);
+    drawLocks(ctx, state.locks);
     drawTargets(ctx, state.targets);
     if (state.beamResult) {
       drawBeams(ctx, state.beamResult);

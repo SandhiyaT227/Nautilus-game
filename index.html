@@ -40,34 +40,9 @@
       </div>
     </header>
 
-    <!-- Main Game Viewport -->
+      <!-- Main Game Viewport -->
     <main class="viewport-frame">
-      <canvas id="gameCanvas" width="960" height="560"></canvas>
-
-      <!-- Spectroscope Wavelength Selector & Live Spectrum Readout -->
-      <div class="spectroscope-dock" id="spectroscopeDock">
-        <div class="dock-header">
-          <span class="dock-title">SPECTROSCOPE EMITTER</span>
-          <span class="wavelength-readout" id="wavelengthReadout">480 nm • CYAN</span>
-        </div>
-        <div class="spectrum-bar" id="spectrumBar">
-          <div class="spectrum-marker" id="spectrumMarker"></div>
-        </div>
-        <div class="wavelength-buttons" id="wavelengthButtons">
-          <button class="wave-btn active" data-wave="cyan" title="Key 1">
-            <span class="swatch cyan"></span>480nm
-          </button>
-          <button class="wave-btn" data-wave="amber" title="Key 2">
-            <span class="swatch amber"></span>590nm
-          </button>
-          <button class="wave-btn" data-wave="emerald" title="Key 3">
-            <span class="swatch emerald"></span>530nm
-          </button>
-          <button class="wave-btn" data-wave="violet" title="Key 4">
-            <span class="swatch violet"></span>410nm
-          </button>
-        </div>
-      </div>
+      <canvas id="gameCanvas" width="960" height="520"></canvas>
 
       <!-- Start / Menu Overlay -->
       <div class="overlay active" id="menuOverlay">
@@ -115,12 +90,40 @@
       </div>
     </main>
 
-    <!-- Bottom Hint Strip -->
-    <footer class="hint-strip">
-      <span id="hintText">
-        Tip: Match the crystal node's color wavelength and rotate brass mirrors by clicking or dragging them.
-      </span>
-    </footer>
+    <!-- Single-Screen Bottom Spectroscope & Elemental Lock Console -->
+    <section class="control-console">
+      <div class="spectroscope-dock" id="spectroscopeDock">
+        <div class="dock-header">
+          <span class="dock-title">SPECTROSCOPE EMITTER</span>
+          <span class="wavelength-readout" id="wavelengthReadout">480 nm • HYDRO</span>
+        </div>
+        <div class="spectrum-bar" id="spectrumBar">
+          <div class="spectrum-marker" id="spectrumMarker"></div>
+        </div>
+        <div class="wavelength-buttons" id="wavelengthButtons">
+          <button class="wave-btn active" data-wave="cyan" title="Key 1 — Hydro (480nm)">
+            <span class="swatch cyan"></span>1: Hydro
+          </button>
+          <button class="wave-btn" data-wave="amber" title="Key 2 — Pyro (590nm)">
+            <span class="swatch amber"></span>2: Pyro
+          </button>
+          <button class="wave-btn" data-wave="emerald" title="Key 3 — Bio (530nm)">
+            <span class="swatch emerald"></span>3: Bio
+          </button>
+          <button class="wave-btn" data-wave="violet" title="Key 4 — Aether (410nm)">
+            <span class="swatch violet"></span>4: Aether
+          </button>
+        </div>
+      </div>
+
+      <div class="chamber-status-panel">
+        <div class="dock-header">
+          <span class="dock-title">ELEMENTAL LOCKS &amp; LIGHT PATHS</span>
+          <span class="hint-inline" id="hintText">Aim with mouse • Drag mirrors/prisms • Keys 1–4</span>
+        </div>
+        <div class="locks-strip" id="locksStrip"></div>
+      </div>
+    </section>
   </div>
 
   <!-- Game Scripts (ordered for file:// and HTTP compatibility) -->

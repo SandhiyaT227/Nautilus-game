@@ -16,6 +16,7 @@ window.NAUTILUS = window.NAUTILUS || {};
   const wavelengthReadoutEl = document.getElementById("wavelengthReadout");
   const spectrumMarkerEl = document.getElementById("spectrumMarker");
   const hintTextEl = document.getElementById("hintText");
+  const locksStripEl = document.getElementById("locksStrip");
   const waveButtons = Array.from(document.querySelectorAll(".wave-btn"));
 
   const menuOverlay = document.getElementById("menuOverlay");
@@ -87,20 +88,22 @@ window.NAUTILUS = window.NAUTILUS || {};
     score: 0,
     elapsed: 0,
     nautilus: null,
+    chambers: [],
     obstacles: [],
     mirrors: [],
     prisms: [],
     filters: [],
+    locks: [],
+    lockMap: {},
+    lightPaths: [],
     vents: [],
-    targets: [
-      // populated per level
-    ],
+    targets: [],
     particles: [],
     drifters: [],
     beamResult: null,
     keys: {},
-    mousePos: { x: 480, y: 280 },
-    activeMirror: null,
+    mousePos: { x: 480, y: 260 },
+    activeOptical: null,
     lastTime: performance.now(),
   };
 
@@ -127,7 +130,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameState.nautilus.wavelength = waveId;
     const wave = N.WAVELENGTHS[waveId];
 
-    wavelengthReadoutEl.textContent = `${wave.nm} nm • ${wave.name}`;
+    wavelengthReadoutEl.textContent = `${wave.nm} nm • ${wave.element}`;
     wavelengthReadoutEl.style.color = wave.color;
     spectrumMarkerEl.style.left = `${wave.spectrumPos}%`;
 
@@ -147,13 +150,20 @@ window.NAUTILUS = window.NAUTILUS || {};
       level.nautilus,
       level.initialWavelength
     );
+    gameState.chambers = level.chambers || [];
     gameState.obstacles = level.obstacles.map((o) => ({ ...o }));
     gameState.mirrors = level.mirrors.map((m) => new N.Entities.Mirror(m));
     gameState.prisms = level.prisms.map((p) => new N.Entities.Prism(p));
     gameState.filters = level.filters.map((f) => new N.Entities.SpectralFilter(f));
+    gameState.locks = (level.locks || []).map((l) => new N.Entities.ElementalLock(l));
+    gameState.lockMap = {};
+    for (const lk of gameState.locks) {
+      gameState.lockMap[lk.id] = lk;
+    }
+    gameState.lightPaths = level.lightPaths || [];
     gameState.vents = (level.vents || []).map((v) => new N.Entities.HydrothermalVent(v));
     gameState.targets = level.targets.map((t) => new N.Entities.TargetNode(t));
-    gameState.activeMirror = null;
+    gameState.activeOptical = null;
 
     levelTitleEl.textContent = `${level.sector} — ${level.title}`;
     depthValueEl.textContent = level.depth;
@@ -167,6 +177,21 @@ window.NAUTILUS = window.NAUTILUS || {};
     const lockedCount = gameState.targets.filter((t) => t.locked).length;
     nodesValueEl.textContent = `${lockedCount} / ${gameState.targets.length}`;
     scoreValueEl.textContent = `${gameState.score}`;
+
+    if (locksStripEl) {
+      locksStripEl.innerHTML = "";
+      for (const lk of gameState.locks) {
+        const wave = N.WAVELENGTHS[lk.wavelength];
+        const pill = document.createElement("div");
+        pill.className = `lock-pill${lk.unlocked ? " unlocked" : ""}`;
+        pill.innerHTML = `
+          <span class="swatch ${lk.wavelength}"></span>
+          <span>${lk.label} (${wave.nm}nm)</span>
+          <strong style="color:${lk.unlocked ? wave.color : "#8aa4bf"}">${lk.unlocked ? "OPEN" : "LOCKED"}</strong>
+        `;
+        locksStripEl.appendChild(pill);
+      }
+    }
   }
 
   function buildLevelSelectCards() {
@@ -203,18 +228,18 @@ window.NAUTILUS = window.NAUTILUS || {};
     const pos = getCanvasCoords(evt);
     gameState.mousePos = pos;
 
-    if (gameState.activeMirror) {
-      gameState.activeMirror.angle = Math.atan2(
-        pos.y - gameState.activeMirror.y,
-        pos.x - gameState.activeMirror.x
+    if (gameState.activeOptical) {
+      gameState.activeOptical.angle = Math.atan2(
+        pos.y - gameState.activeOptical.y,
+        pos.x - gameState.activeOptical.x
       );
       return;
     }
 
     let anyHover = false;
-    for (const m of gameState.mirrors) {
-      m.hovered = m.containsPoint(pos.x, pos.y);
-      if (m.hovered) anyHover = true;
+    for (const item of [...gameState.mirrors, ...gameState.prisms]) {
+      item.hovered = item.containsPoint(pos.x, pos.y);
+      if (item.hovered) anyHover = true;
     }
     canvas.style.cursor = anyHover ? "grab" : "crosshair";
   });
@@ -223,13 +248,12 @@ window.NAUTILUS = window.NAUTILUS || {};
     if (gameState.mode !== N.GAME_STATES.PLAYING) return;
     const pos = getCanvasCoords(evt);
 
-    for (const m of gameState.mirrors) {
-      if (m.containsPoint(pos.x, pos.y)) {
-        gameState.activeMirror = m;
-        m.dragging = true;
+    for (const item of [...gameState.mirrors, ...gameState.prisms]) {
+      if (item.containsPoint(pos.x, pos.y)) {
+        gameState.activeOptical = item;
+        item.dragging = true;
         canvas.style.cursor = "grabbing";
-        // Quick click rotates slightly if user doesn't drag
-        m.angle += 0.18;
+        item.angle += 0.18;
         audio.playTone(480, 0.05, "triangle", 0.04);
         return;
       }
@@ -237,9 +261,9 @@ window.NAUTILUS = window.NAUTILUS || {};
   });
 
   window.addEventListener("mouseup", () => {
-    if (gameState.activeMirror) {
-      gameState.activeMirror.dragging = false;
-      gameState.activeMirror = null;
+    if (gameState.activeOptical) {
+      gameState.activeOptical.dragging = false;
+      gameState.activeOptical = null;
       canvas.style.cursor = "crosshair";
     }
   });
@@ -365,15 +389,23 @@ window.NAUTILUS = window.NAUTILUS || {};
       gameState
     );
 
+    let anyLockOpened = false;
+    for (const lock of gameState.locks) {
+      if (lock.update(dt)) {
+        anyLockOpened = true;
+        gameState.score += 150;
+      }
+    }
+
     let anyJustLocked = false;
     for (const target of gameState.targets) {
-      if (target.update(dt)) {
+      if (target.update(dt, gameState.lockMap)) {
         anyJustLocked = true;
         gameState.score += 250;
       }
     }
 
-    if (anyJustLocked) {
+    if (anyLockOpened || anyJustLocked) {
       audio.playLockChime();
       updateHudStats();
     }
