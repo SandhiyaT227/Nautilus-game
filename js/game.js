@@ -360,6 +360,12 @@ window.NAUTILUS = window.NAUTILUS || {};
         `;
         locksStripEl.appendChild(pill);
       }
+      if (gameState.locks.length === 0) {
+        const note = document.createElement("div");
+        note.className = "lock-pill";
+        note.textContent = "Training sector: no elemental locks. Focus and resonate both beacons.";
+        locksStripEl.appendChild(note);
+      }
     }
   }
 
