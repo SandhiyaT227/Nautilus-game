@@ -322,12 +322,19 @@ window.NAUTILUS = window.NAUTILUS || {};
       locksStripEl.innerHTML = "";
       for (const lk of gameState.locks) {
         const wave = N.WAVELENGTHS[lk.wavelength];
+        const pattern = N.ABSORPTION_PATTERNS[lk.patternId];
+        const doorTarget = gameState.targets.find(
+          (target) => target.requiredLock === lk.id
+        );
         const pill = document.createElement("div");
         pill.className = `lock-pill${lk.unlocked ? " unlocked" : ""}`;
         pill.innerHTML = `
           <span class="swatch ${lk.wavelength}"></span>
-          <span>${lk.label} (${wave.nm}nm)</span>
-          <strong style="color:${lk.unlocked ? wave.color : "#8aa4bf"}">${lk.unlocked ? "OPEN" : "LOCKED"}</strong>
+          <span class="lock-copy">
+            <span>${lk.label} (${wave.nm}nm)</span>
+            <span class="lock-pattern">${pattern.label} lines → ${doorTarget ? doorTarget.label : "LIGHT PATH"}</span>
+          </span>
+          <strong style="color:${lk.unlocked ? wave.color : "#8aa4bf"}">${lk.unlocked ? "DOOR OPEN" : "DOOR SEALED"}</strong>
         `;
         locksStripEl.appendChild(pill);
       }
@@ -380,7 +387,9 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameState.mousePos = { x: target.x, y: target.y };
     selectedNodeReadoutEl.textContent = `${target.locked ? "LOCKED" : "FOCUS"}: ${
       target.label
-    } · ${N.WAVELENGTHS[target.wavelength].nm}nm · ${pattern.label}`;
+    } · ${N.WAVELENGTHS[target.wavelength].nm}nm · ${pattern.label}${
+      target.shielded ? " · DOOR SEALED" : ""
+    }`;
     audio.playTone(360 + N.WAVELENGTHS[target.wavelength].spectrumPos * 2, 0.08);
   }
 

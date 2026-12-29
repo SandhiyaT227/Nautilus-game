@@ -40,8 +40,8 @@ NAUTILUS.LEVELS = [
     prisms: [],
     filters: [],
     locks: [
-      { id: "lock_hydro", x: 375, y: 120, radius: 18, wavelength: "cyan", label: "Hydro Lock" },
-      { id: "lock_pyro", x: 565, y: 390, radius: 18, wavelength: "amber", label: "Pyro Lock" },
+      { id: "lock_hydro", x: 375, y: 120, radius: 18, wavelength: "cyan", patternId: "tidal", label: "Hydro Lock" },
+      { id: "lock_pyro", x: 565, y: 390, radius: 18, wavelength: "amber", patternId: "abyssal", label: "Pyro Lock" },
     ],
     lightPaths: [
       { fromLock: "lock_hydro", toTarget: "t_cyan", points: [[375, 120], [585, 120], [805, 125]] },
@@ -113,9 +113,9 @@ NAUTILUS.LEVELS = [
       { x: 645, y: 135, length: 88, angle: Math.PI / 2, wavelength: "emerald" },
     ],
     locks: [
-      { id: "lock_bio", x: 555, y: 165, radius: 17, wavelength: "emerald", label: "Bio Lock" },
-      { id: "lock_aether", x: 515, y: 410, radius: 17, wavelength: "violet", label: "Aether Lock" },
-      { id: "lock_hydro2", x: 735, y: 260, radius: 17, wavelength: "cyan", label: "Hydro Lock" },
+      { id: "lock_bio", x: 555, y: 165, radius: 17, wavelength: "emerald", patternId: "vent", label: "Bio Lock" },
+      { id: "lock_aether", x: 515, y: 410, radius: 17, wavelength: "violet", patternId: "abyssal", label: "Aether Lock" },
+      { id: "lock_hydro2", x: 735, y: 260, radius: 17, wavelength: "cyan", patternId: "tidal", label: "Hydro Lock" },
     ],
     lightPaths: [
       { fromLock: "lock_bio", toTarget: "t_bio", points: [[555, 165], [645, 135], [835, 135]] },

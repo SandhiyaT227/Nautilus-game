@@ -204,15 +204,26 @@ window.NAUTILUS = window.NAUTILUS || {};
       this.y = config.y;
       this.radius = config.radius || 18;
       this.wavelength = config.wavelength;
+      this.patternId = config.patternId || "tidal";
       this.label = config.label || "Elemental Lock";
       this.charge = 0;
       this.unlocked = false;
       this.hitThisFrame = false;
+      this.feedbackState = null;
+      this.feedbackReason = "";
+      this.feedbackTimer = 0;
       this.pulsePhase = Math.random() * Math.PI * 2;
     }
 
     update(dt) {
       this.pulsePhase += dt * 3.0;
+      if (this.feedbackTimer > 0) {
+        this.feedbackTimer = Math.max(0, this.feedbackTimer - dt);
+        if (this.feedbackTimer === 0) {
+          this.feedbackState = null;
+          this.feedbackReason = "";
+        }
+      }
       if (this.unlocked) {
         this.charge = 1;
         this.hitThisFrame = false;

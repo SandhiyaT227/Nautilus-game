@@ -361,6 +361,24 @@ body {
   box-shadow: 0 0 10px rgba(44, 245, 255, 0.2);
 }
 
+.lock-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lock-pattern {
+  color: var(--text-muted);
+  font-size: 0.62rem;
+  font-weight: 500;
+}
+
+.lock-pill strong {
+  font-size: 0.62rem;
+  white-space: nowrap;
+}
+
 .dock-header {
   display: flex;
   justify-content: space-between;

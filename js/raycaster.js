@@ -169,8 +169,20 @@ window.NAUTILUS = window.NAUTILUS || {};
       if (levelState.locks) {
         for (const lock of levelState.locks) {
           const hit = intersectRayCircle(ray.ox, ray.oy, ray.dx, ray.dy, lock.x, lock.y, lock.radius + 3);
-          if (hit && hit.t <= closest.t && lock.wavelength === ray.wavelength) {
-            lock.hitThisFrame = true;
+          if (hit && hit.t <= closest.t) {
+            const patternMatches = lock.patternId === ray.patternId;
+            const wavelengthMatches = lock.wavelength === ray.wavelength;
+            if (patternMatches && wavelengthMatches) {
+              lock.hitThisFrame = true;
+              lock.feedbackState = "correct";
+              lock.feedbackReason = "";
+            } else if (!lock.unlocked && !lock.hitThisFrame) {
+              lock.feedbackState = "incorrect";
+              lock.feedbackReason = !patternMatches
+                ? "LINE PATTERN"
+                : "WAVELENGTH";
+            }
+            if (!lock.unlocked) lock.feedbackTimer = 0.3;
           }
         }
       }

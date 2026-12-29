@@ -583,7 +583,22 @@ window.NAUTILUS = window.NAUTILUS || {};
     if (!locks) return;
     for (const lk of locks) {
       const wave = N.WAVELENGTHS[lk.wavelength];
+      const pattern = N.ABSORPTION_PATTERNS[lk.patternId];
       ctx.save();
+
+      if (lk.feedbackState && lk.feedbackTimer > 0) {
+        const feedbackColor =
+          lk.feedbackState === "correct" ? "#38f289" : "#ff526b";
+        ctx.strokeStyle = feedbackColor;
+        ctx.shadowColor = feedbackColor;
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(lk.feedbackState === "incorrect" ? [3, 3] : []);
+        ctx.beginPath();
+        ctx.arc(lk.x, lk.y, lk.radius + 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       // Charge ring
       if (lk.charge > 0) {
@@ -617,7 +632,9 @@ window.NAUTILUS = window.NAUTILUS || {};
       ctx.font = "700 8px Segoe UI, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(lk.unlocked ? "OPEN" : wave.element, 0, 0);
+      ctx.fillText(lk.unlocked ? "OPEN" : wave.element, 0, -3);
+      ctx.font = "700 5px Segoe UI, sans-serif";
+      ctx.fillText(pattern.label, 0, 7);
 
       ctx.restore();
     }
@@ -765,7 +782,16 @@ window.NAUTILUS = window.NAUTILUS || {};
         ctx.font = "700 9px Segoe UI, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
-        ctx.fillText(`${t.label} · ${pattern.label}`, t.x, t.y - t.radius - 20);
+        const doorStatus = t.requiredLock
+          ? t.shielded
+            ? " · SEALED"
+            : " · DOOR OPEN"
+          : "";
+        ctx.fillText(
+          `${t.label} · ${pattern.label}${doorStatus}`,
+          t.x,
+          t.y - t.radius - 20
+        );
         ctx.shadowBlur = 0;
       }
     }
