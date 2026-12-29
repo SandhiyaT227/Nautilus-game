@@ -108,6 +108,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     dispersion: 0.65,
     patternId: "tidal",
     frictionState: "high",
+    environment: "abyssal-trench",
     modeBeforeLevelSelect: N.GAME_STATES.MENU,
     nautilus: null,
     chambers: [],
@@ -273,6 +274,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameState.currentLevelIndex = index;
     gameState.levelElapsed = 0;
     gameState.dispersion = 0.65;
+    gameState.environment = level.environment || "abyssal-trench";
     dispersionSliderEl.value = "65";
     dispersionValueEl.textContent = "65%";
     const firstPrism = level.prisms && level.prisms[0];

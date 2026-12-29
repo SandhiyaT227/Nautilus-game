@@ -4,7 +4,104 @@
 window.NAUTILUS = window.NAUTILUS || {};
 
 (function (N) {
-  function drawBackground(ctx, width, height, time) {
+  function drawHydrothermalBackground(ctx, width, height, time) {
+    const grad = ctx.createLinearGradient(0, 0, 0, height);
+    grad.addColorStop(0, "#291724");
+    grad.addColorStop(0.42, "#1a1018");
+    grad.addColorStop(0.78, "#100b10");
+    grad.addColorStop(1, "#07070a");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    for (const ventX of [135, 360, 610, 845]) {
+      const glow = ctx.createRadialGradient(
+        ventX,
+        height * 0.82,
+        4,
+        ventX,
+        height * 0.82,
+        190
+      );
+      glow.addColorStop(0, "rgba(255, 102, 38, 0.16)");
+      glow.addColorStop(1, "rgba(255, 76, 24, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    ctx.fillStyle = "#120d14";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(width, 0);
+    ctx.lineTo(width, 98);
+    ctx.lineTo(900, 132);
+    ctx.lineTo(820, 96);
+    ctx.lineTo(748, 150);
+    ctx.lineTo(665, 111);
+    ctx.lineTo(574, 154);
+    ctx.lineTo(492, 106);
+    ctx.lineTo(402, 148);
+    ctx.lineTo(315, 102);
+    ctx.lineTo(236, 151);
+    ctx.lineTo(152, 105);
+    ctx.lineTo(74, 144);
+    ctx.lineTo(0, 108);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#09080c";
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    ctx.lineTo(0, 360);
+    ctx.lineTo(44, 388);
+    ctx.lineTo(92, 370);
+    ctx.lineTo(148, 412);
+    ctx.lineTo(218, 386);
+    ctx.lineTo(294, 426);
+    ctx.lineTo(372, 390);
+    ctx.lineTo(455, 430);
+    ctx.lineTo(536, 392);
+    ctx.lineTo(618, 425);
+    ctx.lineTo(708, 382);
+    ctx.lineTo(792, 414);
+    ctx.lineTo(876, 376);
+    ctx.lineTo(width, 402);
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 111, 47, 0.42)";
+    ctx.shadowColor = "#ff652e";
+    ctx.shadowBlur = 9;
+    ctx.lineWidth = 2;
+    for (const crackX of [112, 286, 482, 704, 872]) {
+      const sway = Math.sin(time * 0.6 + crackX) * 5;
+      ctx.beginPath();
+      ctx.moveTo(crackX, height - 5);
+      ctx.lineTo(crackX - 12 + sway, height - 38);
+      ctx.lineTo(crackX + 7 + sway, height - 62);
+      ctx.lineTo(crackX - 4 + sway, height - 86);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    for (let i = 0; i < 22; i++) {
+      const rise = (time * (12 + (i % 4) * 3) + i * 37) % 390;
+      const x = (i * 137 + Math.sin(time * 0.8 + i) * 14) % width;
+      const y = height - 24 - rise;
+      ctx.fillStyle = `rgba(255, ${118 + (i % 3) * 24}, 64, ${0.12 + (i % 4) * 0.04})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 1 + (i % 3) * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawBackground(ctx, width, height, time, environment) {
+    if (environment === "hydrothermal-cavern") {
+      drawHydrothermalBackground(ctx, width, height, time);
+      return;
+    }
+
     const grad = ctx.createLinearGradient(0, 0, 0, height);
     grad.addColorStop(0, "#082038");
     grad.addColorStop(0.35, "#041324");
@@ -977,7 +1074,7 @@ window.NAUTILUS = window.NAUTILUS || {};
   }
 
   function renderScene(ctx, state, time) {
-    drawBackground(ctx, N.CANVAS_WIDTH, N.CANVAS_HEIGHT, time);
+    drawBackground(ctx, N.CANVAS_WIDTH, N.CANVAS_HEIGHT, time, state.environment);
     drawDrifters(ctx, state.drifters);
     drawVents(ctx, state.vents);
     drawParticles(ctx, state.particles);
