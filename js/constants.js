@@ -1,0 +1,56 @@
+/**
+ * Global constants and spectral wavelength definitions for Nautilus Spectroscope.
+ */
+window.NAUTILUS = window.NAUTILUS || {};
+
+NAUTILUS.CANVAS_WIDTH = 960;
+NAUTILUS.CANVAS_HEIGHT = 560;
+
+NAUTILUS.MAX_RAY_BOUNCES = 8;
+NAUTILUS.MAX_RAY_DISTANCE = 1400;
+
+NAUTILUS.WAVELENGTHS = {
+  cyan: {
+    id: "cyan",
+    name: "CYAN",
+    nm: 480,
+    color: "#2cf5ff",
+    glow: "rgba(44, 245, 255, 0.55)",
+    spectrumPos: 32,
+    key: "1",
+  },
+  amber: {
+    id: "amber",
+    name: "AMBER",
+    nm: 590,
+    color: "#ffae2b",
+    glow: "rgba(255, 174, 43, 0.55)",
+    spectrumPos: 92,
+    key: "2",
+  },
+  emerald: {
+    id: "emerald",
+    name: "EMERALD",
+    nm: 530,
+    color: "#38f289",
+    glow: "rgba(56, 242, 137, 0.55)",
+    spectrumPos: 62,
+    key: "3",
+  },
+  violet: {
+    id: "violet",
+    name: "VIOLET",
+    nm: 410,
+    color: "#b96bff",
+    glow: "rgba(185, 107, 255, 0.55)",
+    spectrumPos: 8,
+    key: "4",
+  },
+};
+
+NAUTILUS.GAME_STATES = {
+  MENU: "MENU",
+  PLAYING: "PLAYING",
+  LEVEL_COMPLETE: "LEVEL_COMPLETE",
+  GAME_COMPLETE: "GAME_COMPLETE",
+};
