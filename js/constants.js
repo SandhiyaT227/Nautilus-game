@@ -68,6 +68,16 @@ NAUTILUS.ABSORPTION_PATTERNS = {
     label: "VENT",
     lines: [28, 36, 78],
   },
+  lattice: {
+    id: "lattice",
+    label: "LATTICE",
+    lines: [8, 23, 39, 62, 80, 94],
+  },
+  eclipse: {
+    id: "eclipse",
+    label: "ECLIPSE",
+    lines: [12, 18, 45, 72, 82, 89],
+  },
 };
 
 NAUTILUS.GAME_STATES = {

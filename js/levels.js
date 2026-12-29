@@ -79,7 +79,7 @@ NAUTILUS.LEVELS = [
     completionCondition: "The Bio, Aether, and Hydro locks are open.",
     description:
       "Equalize two chamber links, route violet light off the mirror, and pass emerald through its filter to open three locks.",
-    hint: "C2 → HIGH (2 clicks) • C3 → HIGH • Aim at prism • Match VENT, ABYSSAL, TIDAL",
+    hint: "C2 → HIGH ×2 • C3 → HIGH • 8 LATTICE → Bio • 9 ECLIPSE → Aether • 5 TIDAL → Hydro",
     initialWavelength: "emerald",
     initialPattern: "vent",
     chambers: [
@@ -109,8 +109,8 @@ NAUTILUS.LEVELS = [
       { x: 760, y: 295, length: 24, angle: Math.PI / 2, wavelength: "emerald" },
     ],
     locks: [
-      { id: "lock_bio", x: 700, y: 288, radius: 17, wavelength: "emerald", patternId: "vent", label: "Bio Lock" },
-      { id: "lock_aether", x: 740, y: 126, radius: 17, wavelength: "violet", patternId: "abyssal", label: "Aether Lock" },
+      { id: "lock_bio", x: 700, y: 288, radius: 17, wavelength: "emerald", patternId: "lattice", label: "Bio Lock" },
+      { id: "lock_aether", x: 740, y: 126, radius: 17, wavelength: "violet", patternId: "eclipse", label: "Aether Lock" },
       { id: "lock_hydro2", x: 700, y: 238, radius: 17, wavelength: "cyan", patternId: "tidal", label: "Hydro Lock" },
     ],
     lightPaths: [
@@ -131,7 +131,7 @@ NAUTILUS.LEVELS = [
         y: 306,
         radius: 22,
         wavelength: "emerald",
-        patternId: "vent",
+        patternId: "lattice",
         requiredLock: "lock_bio",
         label: "Bio Furnace Gate",
       },
@@ -141,7 +141,7 @@ NAUTILUS.LEVELS = [
         y: 65,
         radius: 22,
         wavelength: "violet",
-        patternId: "abyssal",
+        patternId: "eclipse",
         requiredLock: "lock_aether",
         label: "Aether Cathedral Seal",
       },
