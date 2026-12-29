@@ -12,9 +12,13 @@ NAUTILUS.LEVELS = [
     sector: "Sector 01",
     title: "The Abyssal Trench",
     depth: "1,420 m",
+    objective: "Open both elemental locks",
+    completionCondition: "The Hydro and Pyro locks are open.",
     description:
       "Training dive: open the chamber link, aim through the prism, and match each elemental lock's absorption lines.",
-    hint: "C2 once • Aim at prism • 5 TIDAL → Hydro • 6 ABYSSAL → Pyro",
+    hint:
+      "1. Click C2 once to open the link.\n2. Aim by moving the cursor to the prism. Drag Dispersion, then aim at the prism again.\n3. Match TIDAL lines (5) to Hydro and ABYSSAL lines (6) to Pyro. Hold until each lock opens.",
+    nodeHint: "Aim at the prism to send light to both locks",
     initialWavelength: "cyan",
     initialPattern: "tidal",
     chambers: [
@@ -70,6 +74,8 @@ NAUTILUS.LEVELS = [
     sector: "Sector 02",
     title: "Trench of Refracted Echoes",
     depth: "2,860 m",
+    objective: "Open all three elemental locks",
+    completionCondition: "The Bio, Aether, and Hydro locks are open.",
     description:
       "Open links by matching neighboring ballast, then rotate the Dispersion Prism and mirrors to unlock all three locks.",
     hint: "F switches friction • Match lines 5–7 • Control prism spread • Match 530nm Bio",

@@ -389,8 +389,12 @@ body {
 }
 
 .hint-inline {
-  font-size: 0.72rem;
+  flex: 0 1 68%;
+  font-size: 0.7rem;
   color: var(--text-muted);
+  line-height: 1.4;
+  text-align: left;
+  white-space: pre-line;
 }
 
 .locks-strip {

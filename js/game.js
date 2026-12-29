@@ -12,7 +12,9 @@ window.NAUTILUS = window.NAUTILUS || {};
   const levelTitleEl = document.getElementById("levelTitle");
   const levelValueEl = document.getElementById("levelValue");
   const depthValueEl = document.getElementById("depthValue");
-  const nodesValueEl = document.getElementById("nodesValue");
+  const objectiveLabelEl = document.getElementById("objectiveLabel");
+  const objectiveValueEl = document.getElementById("objectiveValue");
+  const missionObjectiveEl = document.getElementById("missionObjective");
   const scoreValueEl = document.getElementById("scoreValue");
   const timeValueEl = document.getElementById("timeValue");
   const gameStatusEl = document.getElementById("gameStatus");
@@ -329,12 +331,19 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameState.activeOptical = null;
 
     levelTitleEl.textContent = `${level.sector} — ${level.title}`;
+    objectiveLabelEl.textContent = gameState.locks.length > 0 ? "LOCKS OPEN" : "BEACONS";
+    missionObjectiveEl.textContent =
+      level.objective ||
+      (gameState.locks.length > 0
+        ? "Open all elemental locks"
+        : "Resonate all crystal beacons");
     levelValueEl.textContent = `${String(index + 1).padStart(2, "0")} / ${String(
       N.LEVELS.length
     ).padStart(2, "0")}`;
     depthValueEl.textContent = level.depth;
     hintTextEl.textContent = level.hint;
-    selectedNodeReadoutEl.textContent = "Click a beacon to focus it";
+    selectedNodeReadoutEl.textContent =
+      level.nodeHint || "Click a beacon to focus it";
 
     setWavelength(level.initialWavelength);
     updateHudStats();
@@ -343,8 +352,14 @@ window.NAUTILUS = window.NAUTILUS || {};
   }
 
   function updateHudStats() {
-    const lockedCount = gameState.targets.filter((t) => t.locked).length;
-    nodesValueEl.textContent = `${lockedCount} / ${gameState.targets.length}`;
+    const hasLocks = gameState.locks.length > 0;
+    const objectiveCount = hasLocks
+      ? gameState.locks.filter((lock) => lock.unlocked).length
+      : gameState.targets.filter((target) => target.locked).length;
+    const objectiveTotal = hasLocks
+      ? gameState.locks.length
+      : gameState.targets.length;
+    objectiveValueEl.textContent = `${objectiveCount} / ${objectiveTotal}`;
     scoreValueEl.textContent = gameState.score.toLocaleString();
 
     if (locksStripEl) {
@@ -671,14 +686,14 @@ window.NAUTILUS = window.NAUTILUS || {};
     const isFinal = gameState.currentLevelIndex >= N.LEVELS.length - 1;
     if (isFinal) {
       gameState.mode = N.GAME_STATES.GAME_COMPLETE;
-      completeHeadingEl.textContent = "ALL EXPEDITION SECTORS CALIBRATED";
-      completeSummaryEl.textContent = `You have harmonized every abyssal spectroscope beacon across both sectors! Final Score: ${gameState.score}.`;
+      completeHeadingEl.textContent = "EXPEDITION VICTORY!";
+      completeSummaryEl.textContent = `Every elemental lock across both sectors is open. Final Score: ${gameState.score}.`;
       btnNextLevel.textContent = "Play Again from Sector 01";
     } else {
       gameState.mode = N.GAME_STATES.LEVEL_COMPLETE;
       const lvl = N.LEVELS[gameState.currentLevelIndex];
-      completeHeadingEl.textContent = `${lvl.sector.toUpperCase()} RESONANCE ACHIEVED`;
-      completeSummaryEl.textContent = `All crystal beacons in "${lvl.title}" are locked. Ready to descend to Sector 02.`;
+      completeHeadingEl.textContent = `${lvl.sector.toUpperCase()} VICTORY!`;
+      completeSummaryEl.textContent = `${lvl.completionCondition || "All elemental locks are open."} Ready to descend to Sector 02.`;
       btnNextLevel.textContent = "Descend to Sector 02";
     }
     updateGameStatus();
@@ -738,10 +753,12 @@ window.NAUTILUS = window.NAUTILUS || {};
       updateHudStats();
     }
 
-    if (
-      gameState.targets.length > 0 &&
-      gameState.targets.every((t) => t.locked)
-    ) {
+    const objectivesComplete =
+      gameState.locks.length > 0
+        ? gameState.locks.every((lock) => lock.unlocked)
+        : gameState.targets.length > 0 &&
+          gameState.targets.every((target) => target.locked);
+    if (objectivesComplete) {
       gameState.score += 500;
       updateHudStats();
       handleLevelComplete();
