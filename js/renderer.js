@@ -490,14 +490,18 @@ window.NAUTILUS = window.NAUTILUS || {};
     }
   }
 
-  function drawChambers(ctx, chambers, nautilus, frictionState) {
+  function drawChambers(ctx, chambers, nautilus, currentChamberId) {
     if (!chambers) return;
     ctx.save();
     for (const ch of chambers) {
+      const isCurrent = ch.id === currentChamberId;
+      const isZeroFriction = ch.frictionState === "zero";
       // Subtle chamber glass panel tint
       ctx.fillStyle = "rgba(8, 24, 42, 0.24)";
-      ctx.strokeStyle = "rgba(166, 124, 55, 0.38)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = isCurrent
+        ? "rgba(44, 245, 255, 0.78)"
+        : "rgba(166, 124, 55, 0.38)";
+      ctx.lineWidth = isCurrent ? 2.2 : 1.5;
       ctx.beginPath();
       ctx.roundRect(ch.x, ch.y, ch.w, ch.h, 8);
       ctx.fill();
@@ -523,10 +527,14 @@ window.NAUTILUS = window.NAUTILUS || {};
       ctx.textAlign = "left";
       ctx.fillText(ch.label, ch.x + 16, ch.y + 18);
       ctx.fillStyle =
-        frictionState === "zero" ? "rgba(44, 245, 255, 0.75)" : "rgba(255, 174, 43, 0.75)";
+        isZeroFriction
+          ? "rgba(44, 245, 255, 0.75)"
+          : "rgba(255, 174, 43, 0.75)";
       ctx.font = "700 7px Segoe UI, sans-serif";
       ctx.fillText(
-        frictionState === "zero" ? "ZERO FRICTION" : "HIGH FRICTION",
+        `${isCurrent ? "CURRENT • " : ""}${
+          isZeroFriction ? "ZERO FRICTION" : "HIGH FRICTION"
+        }`,
         ch.x + 16,
         ch.y + 31
       );
@@ -570,7 +578,7 @@ window.NAUTILUS = window.NAUTILUS || {};
       if (connective.open) {
         const centerY = (connective.y1 + connective.y2) / 2;
         ctx.fillStyle = "rgba(56, 242, 137, 0.72)";
-        ctx.fillRect(connective.x - 2, centerY - 24, 4, 48);
+        ctx.fillRect(connective.x - 2, centerY - 48, 4, 96);
       } else {
         ctx.strokeStyle = "rgba(255, 174, 43, 0.68)";
         ctx.shadowBlur = 0;
@@ -1078,7 +1086,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     drawDrifters(ctx, state.drifters);
     drawVents(ctx, state.vents);
     drawParticles(ctx, state.particles);
-    drawChambers(ctx, state.chambers, state.nautilus, state.frictionState);
+    drawChambers(ctx, state.chambers, state.nautilus, state.currentChamberId);
     drawLightPaths(ctx, state.lightPaths, state.lockMap, time);
     drawInteractiveAreas(ctx, state.mirrors, state.prisms);
     drawObstacles(ctx, state.obstacles);

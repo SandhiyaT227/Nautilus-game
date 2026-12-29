@@ -364,15 +364,21 @@ window.NAUTILUS = window.NAUTILUS || {};
       level.nautilus,
       level.initialWavelength
     );
-    gameState.nautilus.setFrictionState(gameState.frictionState);
+    gameState.currentChamberId = null;
     gameState.chambers = (level.chambers || []).map((chamber) => ({
       ...chamber,
       ballastLevel: Number.isInteger(chamber.ballastLevel)
         ? chamber.ballastLevel
         : 1,
+      frictionState: chamber.frictionState === "zero" ? "zero" : "high",
       ballastX: chamber.x + chamber.w / 2,
       ballastY: chamber.y + chamber.h - 34,
     }));
+    const currentChamber = getCurrentChamber();
+    if (currentChamber) {
+      gameState.currentChamberId = currentChamber.id;
+      gameState.nautilus.setFrictionState(currentChamber.frictionState);
+    }
     gameState.connectives = gameState.chambers.slice(0, -1).map((left, index) => {
       const right = gameState.chambers[index + 1];
       return {
@@ -427,6 +433,8 @@ window.NAUTILUS = window.NAUTILUS || {};
     updateHudStats();
     updateTimer();
     updateBallastControls();
+    updateFrictionStatus();
+    updateFrictionControls();
   }
 
   function updateHudStats() {
@@ -495,6 +503,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameStatusEl.dataset.state = state;
     updateBallastControls();
     updateAbsorptionPatternUI();
+    updateFrictionControls();
   }
 
   function changeBallast(chamber, direction) {
@@ -658,9 +667,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     if (evt.key === "2") setWavelength("amber");
     if (evt.key === "3") setWavelength("emerald");
     if (evt.key === "4") setWavelength("violet");
-    if (evt.code === "KeyF") {
-      setFrictionState(gameState.frictionState === "high" ? "zero" : "high");
-    }
+    if (evt.code === "KeyF") toggleCurrentRoomFriction();
     const patternIndex = Number(evt.key) - 5;
     const patternIds = Object.keys(N.ABSORPTION_PATTERNS);
     if (patternIds[patternIndex]) setAbsorptionPattern(patternIds[patternIndex]);
@@ -692,8 +699,18 @@ window.NAUTILUS = window.NAUTILUS || {};
     dispersionValueEl.textContent = `${value}%`;
   });
 
-  btnHighFriction.addEventListener("click", () => setFrictionState("high"));
-  btnZeroFriction.addEventListener("click", () => setFrictionState("zero"));
+  frictionButtonsEl.addEventListener("click", (evt) => {
+    const button = evt.target.closest("[data-chamber-id]");
+    if (!button) return;
+    const chamber = gameState.chambers.find(
+      (item) => item.id === button.dataset.chamberId
+    );
+    if (!chamber) return;
+    setChamberFriction(
+      chamber,
+      chamber.frictionState === "high" ? "zero" : "high"
+    );
+  });
 
   btnStartGame.addEventListener("click", () => {
     loadLevel(0);
@@ -801,8 +818,10 @@ window.NAUTILUS = window.NAUTILUS || {};
       dt,
       gameState.keys,
       gameState.mousePos,
-      gameState.obstacles
+      gameState.obstacles,
+      gameState.connectives
     );
+    syncCurrentChamber();
 
     const origin = gameState.nautilus.getEmitterOrigin();
     gameState.beamResult = N.Raycaster.traceBeam(
