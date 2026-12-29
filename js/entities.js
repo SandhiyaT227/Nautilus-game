@@ -18,8 +18,15 @@ window.NAUTILUS = window.NAUTILUS || {};
       this.speed = 210;
       this.accel = 1150;
       this.drag = 7.5;
+      this.frictionState = "high";
       this.targetPos = null;
       this.bobPhase = 0;
+    }
+
+    setFrictionState(state) {
+      if (state !== "high" && state !== "zero") return;
+      this.frictionState = state;
+      this.drag = state === "high" ? 7.5 : 0;
     }
 
     setWaypoint(x, y) {

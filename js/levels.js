@@ -14,7 +14,7 @@ NAUTILUS.LEVELS = [
     depth: "1,420 m",
     description:
       "Match neighboring chamber ballast levels to open links, then power the Hydro (480nm) and Pyro (590nm) locks.",
-    hint: "Match target lines with Keys 5–7 • Q/E ballast • W/A/S/D steer • Keys 1–2 Hydro/Pyro",
+    hint: "F switches friction • Match lines 5–7 • Q/E ballast • W/A/S/D steer",
     initialWavelength: "cyan",
     initialPattern: "tidal",
     chambers: [
@@ -83,7 +83,7 @@ NAUTILUS.LEVELS = [
     depth: "2,860 m",
     description:
       "Open links by matching neighboring ballast, then rotate the Dispersion Prism and mirrors to unlock all three locks.",
-    hint: "Match target lines with Keys 5–7 • Control prism spread • Match 530nm Bio Filter",
+    hint: "F switches friction • Match lines 5–7 • Control prism spread • Match 530nm Bio",
     initialWavelength: "emerald",
     initialPattern: "vent",
     chambers: [

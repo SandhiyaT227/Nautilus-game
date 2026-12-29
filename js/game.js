@@ -17,6 +17,10 @@ window.NAUTILUS = window.NAUTILUS || {};
   const timeValueEl = document.getElementById("timeValue");
   const gameStatusEl = document.getElementById("gameStatus");
   const gameStatusTextEl = document.getElementById("gameStatusText");
+  const frictionStatusEl = document.getElementById("frictionStatus");
+  const frictionStatusTextEl = document.getElementById("frictionStatusText");
+  const btnHighFriction = document.getElementById("btnHighFriction");
+  const btnZeroFriction = document.getElementById("btnZeroFriction");
   const wavelengthReadoutEl = document.getElementById("wavelengthReadout");
   const spectrumMarkerEl = document.getElementById("spectrumMarker");
   const dispersionSliderEl = document.getElementById("dispersionSlider");
@@ -101,6 +105,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     levelElapsed: 0,
     dispersion: 0.65,
     patternId: "tidal",
+    frictionState: "high",
     modeBeforeLevelSelect: N.GAME_STATES.MENU,
     nautilus: null,
     chambers: [],
@@ -157,6 +162,22 @@ window.NAUTILUS = window.NAUTILUS || {};
     });
 
     audio.playTone(320 + wave.spectrumPos * 3, 0.07, "sine", 0.04);
+  }
+
+  function setFrictionState(state) {
+    if (state !== "high" && state !== "zero") return;
+    gameState.frictionState = state;
+    if (gameState.nautilus) {
+      gameState.nautilus.setFrictionState(state);
+    }
+
+    const isHigh = state === "high";
+    frictionStatusEl.dataset.state = state;
+    frictionStatusTextEl.textContent = isHigh ? "HIGH FRICTION" : "ZERO FRICTION";
+    btnHighFriction.classList.toggle("active", isHigh);
+    btnHighFriction.setAttribute("aria-pressed", String(isHigh));
+    btnZeroFriction.classList.toggle("active", !isHigh);
+    btnZeroFriction.setAttribute("aria-pressed", String(!isHigh));
   }
 
   function updateAbsorptionPatternUI() {
@@ -257,6 +278,7 @@ window.NAUTILUS = window.NAUTILUS || {};
       level.nautilus,
       level.initialWavelength
     );
+    gameState.nautilus.setFrictionState(gameState.frictionState);
     gameState.chambers = (level.chambers || []).map((chamber) => ({
       ...chamber,
       ballastLevel: Number.isInteger(chamber.ballastLevel)
@@ -520,11 +542,19 @@ window.NAUTILUS = window.NAUTILUS || {};
 
     if (gameState.mode !== N.GAME_STATES.PLAYING) return;
 
-    if (evt.repeat && (evt.code === "KeyQ" || evt.code === "KeyE")) return;
+    if (
+      evt.repeat &&
+      (evt.code === "KeyQ" || evt.code === "KeyE" || evt.code === "KeyF")
+    ) {
+      return;
+    }
     if (evt.key === "1") setWavelength("cyan");
     if (evt.key === "2") setWavelength("amber");
     if (evt.key === "3") setWavelength("emerald");
     if (evt.key === "4") setWavelength("violet");
+    if (evt.code === "KeyF") {
+      setFrictionState(gameState.frictionState === "high" ? "zero" : "high");
+    }
     const patternIndex = Number(evt.key) - 5;
     const patternIds = Object.keys(N.ABSORPTION_PATTERNS);
     if (patternIds[patternIndex]) setAbsorptionPattern(patternIds[patternIndex]);
@@ -555,6 +585,9 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameState.dispersion = value / 100;
     dispersionValueEl.textContent = `${value}%`;
   });
+
+  btnHighFriction.addEventListener("click", () => setFrictionState("high"));
+  btnZeroFriction.addEventListener("click", () => setFrictionState("zero"));
 
   btnStartGame.addEventListener("click", () => {
     loadLevel(0);

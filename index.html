@@ -57,6 +57,10 @@
         <span class="status-indicator"></span>
         <span id="gameStatusText">READY</span>
       </div>
+      <div class="friction-status" id="frictionStatus" data-state="high">
+        <span class="status-indicator"></span>
+        <span id="frictionStatusText">HIGH FRICTION</span>
+      </div>
     </section>
 
     <!-- Main Game Viewport -->
@@ -78,6 +82,7 @@
             <div><strong>Rotate Mirrors:</strong> Click or Drag</div>
             <div><strong>Tune Wavelength:</strong> Keys 1–4 or Dock</div>
             <div><strong>Match Line Pattern:</strong> Keys 5–7 or Dock</div>
+            <div><strong>Switch Friction:</strong> F or chamber controls</div>
             <div><strong>Equalize Ballast:</strong> Click valves or Q / E</div>
             <div><strong>Focus Beacon:</strong> Click a crystal node</div>
           </div>
@@ -175,6 +180,17 @@
             <span class="selected-node-readout" id="selectedNodeReadout">Click a beacon to focus it</span>
           </div>
           <div class="ballast-controls" id="ballastControls" aria-label="Chamber ballast controls"></div>
+        </div>
+        <div class="friction-controls">
+          <span class="friction-heading">CHAMBER FRICTION</span>
+          <div class="friction-buttons" role="group" aria-label="Chamber friction setting">
+            <button class="friction-btn active" id="btnHighFriction" type="button" aria-pressed="true">
+              HIGH FRICTION
+            </button>
+            <button class="friction-btn" id="btnZeroFriction" type="button" aria-pressed="false">
+              ZERO FRICTION
+            </button>
+          </div>
         </div>
         <div class="locks-strip" id="locksStrip"></div>
       </div>

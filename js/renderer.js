@@ -393,7 +393,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     }
   }
 
-  function drawChambers(ctx, chambers, nautilus) {
+  function drawChambers(ctx, chambers, nautilus, frictionState) {
     if (!chambers) return;
     ctx.save();
     for (const ch of chambers) {
@@ -425,6 +425,14 @@ window.NAUTILUS = window.NAUTILUS || {};
       ctx.font = "700 10px Segoe UI, sans-serif";
       ctx.textAlign = "left";
       ctx.fillText(ch.label, ch.x + 16, ch.y + 18);
+      ctx.fillStyle =
+        frictionState === "zero" ? "rgba(44, 245, 255, 0.75)" : "rgba(255, 174, 43, 0.75)";
+      ctx.font = "700 7px Segoe UI, sans-serif";
+      ctx.fillText(
+        frictionState === "zero" ? "ZERO FRICTION" : "HIGH FRICTION",
+        ch.x + 16,
+        ch.y + 31
+      );
     }
 
     // Interactive pilot zone indicator in Chamber I
@@ -973,7 +981,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     drawDrifters(ctx, state.drifters);
     drawVents(ctx, state.vents);
     drawParticles(ctx, state.particles);
-    drawChambers(ctx, state.chambers, state.nautilus);
+    drawChambers(ctx, state.chambers, state.nautilus, state.frictionState);
     drawLightPaths(ctx, state.lightPaths, state.lockMap, time);
     drawInteractiveAreas(ctx, state.mirrors, state.prisms);
     drawObstacles(ctx, state.obstacles);
