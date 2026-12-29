@@ -128,9 +128,36 @@ body {
 }
 
 .mission-copy {
-  display: flex;
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  grid-template-columns: auto 1fr;
   align-items: baseline;
-  gap: 10px;
+  gap: 2px 10px;
+}
+
+.mission-details {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mission-details[hidden] {
+  display: none;
+}
+
+.objective-step {
+  color: var(--text-muted);
+  font-size: 0.66rem;
+  line-height: 1.25;
+}
+
+.objective-step[data-complete="true"] {
+  color: var(--emerald);
 }
 
 .mission-label,

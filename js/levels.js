@@ -75,11 +75,19 @@ NAUTILUS.LEVELS = [
     title: "The Cinderfall Caldera",
     depth: "2,860 m",
     environment: "hydrothermal-cavern",
-    objective: "Open all three elemental locks",
-    completionCondition: "The Bio, Aether, and Hydro locks are open.",
+    objective: "Open all three locks, then solve the final beacon puzzles",
+    completionCondition:
+      "The Bio, Aether, and Hydro locks are open, and all three final beacons are resonating.",
+    objectiveSteps: [
+      { id: "links", label: "Open both chamber links" },
+      { id: "locks", label: "Match all elemental locks" },
+      { id: "targets", label: "Resonate all final beacons" },
+    ],
+    completionTargetIds: ["t_bio", "t_aether", "t_hydro2"],
     description:
       "Equalize two chamber links, route violet light off the mirror, and pass emerald through its filter to open three locks.",
-    hint: "C2 → HIGH ×2 • C3 → HIGH • 8 LATTICE → Bio • 9 ECLIPSE → Aether • 5 TIDAL → Hydro",
+    hint:
+      "C2 HIGH ×2, then C3 HIGH. Match each lock's wavelength + pattern; after it opens, repeat that match on its final beacon.",
     initialWavelength: "emerald",
     initialPattern: "vent",
     chambers: [

@@ -15,6 +15,7 @@ window.NAUTILUS = window.NAUTILUS || {};
   const objectiveLabelEl = document.getElementById("objectiveLabel");
   const objectiveValueEl = document.getElementById("objectiveValue");
   const missionObjectiveEl = document.getElementById("missionObjective");
+  const missionDetailsEl = document.getElementById("missionDetails");
   const scoreValueEl = document.getElementById("scoreValue");
   const timeValueEl = document.getElementById("timeValue");
   const gameStatusEl = document.getElementById("gameStatus");
@@ -309,6 +310,34 @@ window.NAUTILUS = window.NAUTILUS || {};
     updateAbsorptionPatternUI();
   }
 
+  function updateMissionObjectives() {
+    const level = N.LEVELS[gameState.currentLevelIndex];
+    const steps = level.objectiveSteps || [];
+    missionDetailsEl.innerHTML = "";
+    missionDetailsEl.hidden = steps.length === 0;
+
+    for (const step of steps) {
+      let progress = 0;
+      let total = 0;
+      if (step.id === "links") {
+        progress = gameState.connectives.filter((link) => link.open).length;
+        total = gameState.connectives.length;
+      } else if (step.id === "locks") {
+        progress = gameState.locks.filter((lock) => lock.unlocked).length;
+        total = gameState.locks.length;
+      } else if (step.id === "targets") {
+        progress = gameState.targets.filter((target) => target.locked).length;
+        total = gameState.targets.length;
+      }
+
+      const item = document.createElement("li");
+      item.className = "objective-step";
+      item.dataset.complete = String(total > 0 && progress === total);
+      item.textContent = `${step.label} ${progress}/${total}`;
+      missionDetailsEl.appendChild(item);
+    }
+  }
+
   function updateConnectives() {
     for (const connective of gameState.connectives) {
       connective.open =
@@ -318,6 +347,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     const openCount = gameState.connectives.filter((link) => link.open).length;
     connectiveStatusEl.textContent = `CHAMBER LINKS: ${openCount} / ${gameState.connectives.length} OPEN`;
     connectiveStatusEl.dataset.open = String(openCount === gameState.connectives.length);
+    updateMissionObjectives();
   }
 
   function updateBallastControls() {
@@ -462,7 +492,7 @@ window.NAUTILUS = window.NAUTILUS || {};
           <span class="swatch ${lk.wavelength}"></span>
           <span class="lock-copy">
             <span>${lk.label} (${wave.nm}nm)</span>
-            <span class="lock-pattern">${pattern.label} lines → ${doorTarget ? doorTarget.label : "LIGHT PATH"}</span>
+            <span class="lock-pattern">${pattern.label} (${pattern.lines.length} lines) → ${doorTarget ? doorTarget.label : "LIGHT PATH"}</span>
           </span>
           <strong style="color:${lk.unlocked ? wave.color : "#8aa4bf"}">${lk.unlocked ? "DOOR OPEN" : "DOOR SEALED"}</strong>
         `;
@@ -475,6 +505,7 @@ window.NAUTILUS = window.NAUTILUS || {};
         locksStripEl.appendChild(note);
       }
     }
+    updateMissionObjectives();
   }
 
   function updateTimer() {
@@ -852,11 +883,16 @@ window.NAUTILUS = window.NAUTILUS || {};
       updateHudStats();
     }
 
-    const objectivesComplete =
+    const level = N.LEVELS[gameState.currentLevelIndex];
+    const locksComplete =
       gameState.locks.length > 0
         ? gameState.locks.every((lock) => lock.unlocked)
         : gameState.targets.length > 0 &&
           gameState.targets.every((target) => target.locked);
+    const targetsComplete = (level.completionTargetIds || []).every((id) =>
+      gameState.targets.some((target) => target.id === id && target.locked)
+    );
+    const objectivesComplete = locksComplete && targetsComplete;
     if (objectivesComplete) {
       gameState.score += 500;
       updateHudStats();
