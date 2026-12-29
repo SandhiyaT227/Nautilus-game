@@ -407,6 +407,51 @@ body {
   gap: 5px;
 }
 
+.dispersion-control {
+  display: grid;
+  gap: 3px;
+  margin-top: 9px;
+}
+
+.dispersion-label,
+.dispersion-scale {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dispersion-label {
+  color: var(--brass-light);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+#dispersionValue {
+  color: var(--cyan);
+  font-size: 0.72rem;
+  letter-spacing: normal;
+}
+
+#dispersionSlider {
+  width: 100%;
+  height: 10px;
+  margin: 1px 0;
+  accent-color: var(--cyan);
+  cursor: ew-resize;
+}
+
+#dispersionSlider:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.dispersion-scale {
+  color: var(--text-muted);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+}
+
 .wave-btn {
   display: flex;
   align-items: center;

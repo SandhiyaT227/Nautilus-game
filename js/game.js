@@ -19,6 +19,8 @@ window.NAUTILUS = window.NAUTILUS || {};
   const gameStatusTextEl = document.getElementById("gameStatusText");
   const wavelengthReadoutEl = document.getElementById("wavelengthReadout");
   const spectrumMarkerEl = document.getElementById("spectrumMarker");
+  const dispersionSliderEl = document.getElementById("dispersionSlider");
+  const dispersionValueEl = document.getElementById("dispersionValue");
   const hintTextEl = document.getElementById("hintText");
   const locksStripEl = document.getElementById("locksStrip");
   const ballastControlsEl = document.getElementById("ballastControls");
@@ -95,6 +97,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     score: 0,
     elapsed: 0,
     levelElapsed: 0,
+    dispersion: 0.65,
     modeBeforeLevelSelect: N.GAME_STATES.MENU,
     nautilus: null,
     chambers: [],
@@ -223,6 +226,10 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameState.obstacles = level.obstacles.map((o) => ({ ...o }));
     gameState.mirrors = level.mirrors.map((m) => new N.Entities.Mirror(m));
     gameState.prisms = level.prisms.map((p) => new N.Entities.Prism(p));
+    dispersionSliderEl.disabled = gameState.prisms.length === 0;
+    dispersionSliderEl.title = dispersionSliderEl.disabled
+      ? "Select a prism sector to control spectral light bands"
+      : "Control the spread of spectral light bands";
     gameState.filters = level.filters.map((f) => new N.Entities.SpectralFilter(f));
     gameState.locks = (level.locks || []).map((l) => new N.Entities.ElementalLock(l));
     gameState.lockMap = {};
@@ -469,6 +476,12 @@ window.NAUTILUS = window.NAUTILUS || {};
         setWavelength(btn.dataset.wave);
       }
     });
+  });
+
+  dispersionSliderEl.addEventListener("input", () => {
+    const value = Number(dispersionSliderEl.value);
+    gameState.dispersion = value / 100;
+    dispersionValueEl.textContent = `${value}%`;
   });
 
   btnStartGame.addEventListener("click", () => {

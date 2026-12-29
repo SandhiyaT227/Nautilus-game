@@ -720,12 +720,13 @@ window.NAUTILUS = window.NAUTILUS || {};
     }
   }
 
-  function drawBeams(ctx, beamResult) {
+  function drawBeams(ctx, beamResult, time) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
 
     for (const seg of beamResult.segments) {
       const wave = N.WAVELENGTHS[seg.wavelength];
+      const segmentLength = Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
 
       // Outer spectral glow
       ctx.strokeStyle = wave.glow;
@@ -743,6 +744,21 @@ window.NAUTILUS = window.NAUTILUS || {};
       ctx.moveTo(seg.x1, seg.y1);
       ctx.lineTo(seg.x2, seg.y2);
       ctx.stroke();
+
+      const pulseCount = Math.max(1, Math.min(6, Math.floor(segmentLength / 130)));
+      for (let i = 0; i < pulseCount; i++) {
+        const progress =
+          (time * 0.85 + i / pulseCount + (seg.depth % 3) * 0.12) % 1;
+        const x = seg.x1 + (seg.x2 - seg.x1) * progress;
+        const y = seg.y1 + (seg.y2 - seg.y1) * progress;
+        ctx.shadowColor = wave.color;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
 
       // Bright core
       ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
@@ -876,7 +892,7 @@ window.NAUTILUS = window.NAUTILUS || {};
       time
     );
     if (state.beamResult) {
-      drawBeams(ctx, state.beamResult);
+      drawBeams(ctx, state.beamResult, time);
     }
     if (state.nautilus) {
       drawNautilus(ctx, state.nautilus);

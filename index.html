@@ -135,6 +135,25 @@
             <span class="swatch violet"></span>4: Aether
           </button>
         </div>
+        <div class="dispersion-control">
+          <label class="dispersion-label" for="dispersionSlider">
+            <span>PRISM DISPERSION</span>
+            <span id="dispersionValue">65%</span>
+          </label>
+          <input
+            id="dispersionSlider"
+            type="range"
+            min="0"
+            max="100"
+            value="65"
+            aria-label="Prism light dispersion"
+            title="Control the spread of spectral light bands"
+          />
+          <div class="dispersion-scale" aria-hidden="true">
+            <span>FOCUSED</span>
+            <span>WIDE</span>
+          </div>
+        </div>
       </div>
 
       <div class="chamber-status-panel">

@@ -231,11 +231,16 @@ window.NAUTILUS = window.NAUTILUS || {};
         const prism = closest.entity;
         const baseAngle = Math.atan2(ray.dy, ray.dx);
         const steer = Math.sin(prism.angle) * 0.36;
-        const splitOffset = 0.44; // ~25 degrees dispersion
+        const dispersion = Number.isFinite(levelState.dispersion)
+          ? Math.max(0, Math.min(1, levelState.dispersion))
+          : 0.65;
+        const spectrum = ["violet", "cyan", "emerald", "amber"];
+        const angleStep = dispersion * 0.36;
         impacts.push({ x: prism.x, y: prism.y, color: waveColor });
 
-        for (const offset of [-splitOffset + steer, splitOffset + steer]) {
-          const outAngle = baseAngle + offset;
+        for (let i = 0; i < spectrum.length; i++) {
+          const offset = (i - (spectrum.length - 1) / 2) * angleStep;
+          const outAngle = baseAngle + steer + offset;
           const outDx = Math.cos(outAngle);
           const outDy = Math.sin(outAngle);
           queue.push({
@@ -243,7 +248,7 @@ window.NAUTILUS = window.NAUTILUS || {};
             oy: prism.y + outDy * (prism.radius + 2),
             dx: outDx,
             dy: outDy,
-            wavelength: ray.wavelength,
+            wavelength: spectrum[i],
             depth: ray.depth + 1,
           });
         }
