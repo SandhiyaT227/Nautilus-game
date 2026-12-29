@@ -52,6 +52,24 @@ NAUTILUS.WAVELENGTHS = {
   },
 };
 
+NAUTILUS.ABSORPTION_PATTERNS = {
+  tidal: {
+    id: "tidal",
+    label: "TIDAL",
+    lines: [18, 42, 74],
+  },
+  abyssal: {
+    id: "abyssal",
+    label: "ABYSSAL",
+    lines: [12, 54, 63, 88],
+  },
+  vent: {
+    id: "vent",
+    label: "VENT",
+    lines: [28, 36, 78],
+  },
+};
+
 NAUTILUS.GAME_STATES = {
   MENU: "MENU",
   PLAYING: "PLAYING",

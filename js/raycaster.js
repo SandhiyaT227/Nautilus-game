@@ -73,6 +73,7 @@ window.NAUTILUS = window.NAUTILUS || {};
         dx: Math.cos(angle),
         dy: Math.sin(angle),
         wavelength: wavelengthId,
+        patternId: levelState.patternId || "tidal",
         depth: 0,
       },
     ];
@@ -180,6 +181,7 @@ window.NAUTILUS = window.NAUTILUS || {};
         x2: endX,
         y2: endY,
         wavelength: ray.wavelength,
+        patternId: ray.patternId,
         depth: ray.depth,
       });
 
@@ -195,10 +197,31 @@ window.NAUTILUS = window.NAUTILUS || {};
         impacts.push({ x: endX, y: endY, color: "#ffae2b" });
       } else if (closest.type === "target") {
         const target = closest.entity;
-        if (target.wavelength === ray.wavelength) {
+        const wavelengthMatches = target.wavelength === ray.wavelength;
+        const patternMatches = target.patternId === ray.patternId;
+        const matches = wavelengthMatches && patternMatches;
+        let impactColor = waveColor;
+
+        if (matches && !target.shielded) {
           target.hitThisFrame = true;
+          target.feedbackState = "correct";
+          target.feedbackReason = "";
+          target.feedbackTimer = 0.3;
+        } else if (!target.hitThisFrame && !target.locked) {
+          if (matches && target.shielded) {
+            target.feedbackState = "blocked";
+            target.feedbackReason = "";
+            impactColor = "#ffae2b";
+          } else if (!target.shielded) {
+            target.feedbackState = "incorrect";
+            target.feedbackReason = !patternMatches
+              ? "LINE PATTERN"
+              : "WAVELENGTH";
+            impactColor = "#ff526b";
+          }
+          target.feedbackTimer = 0.3;
         }
-        impacts.push({ x: endX, y: endY, color: waveColor });
+        impacts.push({ x: endX, y: endY, color: impactColor });
       } else if (closest.type === "mirror") {
         const dot = ray.dx * closest.hit.nx + ray.dy * closest.hit.ny;
         const rx = ray.dx - 2 * dot * closest.hit.nx;
@@ -210,6 +233,7 @@ window.NAUTILUS = window.NAUTILUS || {};
           dx: rx,
           dy: ry,
           wavelength: ray.wavelength,
+          patternId: ray.patternId,
           depth: ray.depth + 1,
         });
       } else if (closest.type === "filter") {
@@ -222,6 +246,7 @@ window.NAUTILUS = window.NAUTILUS || {};
             dx: ray.dx,
             dy: ray.dy,
             wavelength: ray.wavelength,
+            patternId: ray.patternId,
             depth: ray.depth + 1,
           });
         } else {
@@ -249,6 +274,7 @@ window.NAUTILUS = window.NAUTILUS || {};
             dx: outDx,
             dy: outDy,
             wavelength: spectrum[i],
+            patternId: ray.patternId,
             depth: ray.depth + 1,
           });
         }

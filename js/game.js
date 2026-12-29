@@ -21,6 +21,8 @@ window.NAUTILUS = window.NAUTILUS || {};
   const spectrumMarkerEl = document.getElementById("spectrumMarker");
   const dispersionSliderEl = document.getElementById("dispersionSlider");
   const dispersionValueEl = document.getElementById("dispersionValue");
+  const patternButtonsEl = document.getElementById("patternButtons");
+  const patternReadoutEl = document.getElementById("patternReadout");
   const hintTextEl = document.getElementById("hintText");
   const locksStripEl = document.getElementById("locksStrip");
   const ballastControlsEl = document.getElementById("ballastControls");
@@ -98,6 +100,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     elapsed: 0,
     levelElapsed: 0,
     dispersion: 0.65,
+    patternId: "tidal",
     modeBeforeLevelSelect: N.GAME_STATES.MENU,
     nautilus: null,
     chambers: [],
@@ -156,6 +159,57 @@ window.NAUTILUS = window.NAUTILUS || {};
     audio.playTone(320 + wave.spectrumPos * 3, 0.07, "sine", 0.04);
   }
 
+  function updateAbsorptionPatternUI() {
+    const pattern = N.ABSORPTION_PATTERNS[gameState.patternId];
+    patternReadoutEl.textContent = pattern.label;
+    for (const button of patternButtonsEl.querySelectorAll("[data-pattern-id]")) {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.patternId === gameState.patternId)
+      );
+      button.disabled = gameState.mode !== N.GAME_STATES.PLAYING;
+    }
+  }
+
+  function setAbsorptionPattern(patternId) {
+    const pattern = N.ABSORPTION_PATTERNS[patternId];
+    if (!pattern) return;
+    gameState.patternId = patternId;
+    updateAbsorptionPatternUI();
+    audio.playTone(300 + pattern.lines[0] * 3, 0.08, "sine", 0.05);
+  }
+
+  function buildAbsorptionPatternButtons() {
+    patternButtonsEl.innerHTML = "";
+    for (const pattern of Object.values(N.ABSORPTION_PATTERNS)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "pattern-btn";
+      button.dataset.patternId = pattern.id;
+      button.setAttribute("aria-label", `${pattern.label} absorption line pattern`);
+      button.title = `Select ${pattern.label} absorption lines (Key ${
+        5 + Object.keys(N.ABSORPTION_PATTERNS).indexOf(pattern.id)
+      })`;
+
+      const preview = document.createElement("span");
+      preview.className = "pattern-preview";
+      preview.setAttribute("aria-hidden", "true");
+      for (const position of pattern.lines) {
+        const line = document.createElement("span");
+        line.className = "absorption-line";
+        line.style.left = `${position}%`;
+        preview.appendChild(line);
+      }
+
+      const label = document.createElement("span");
+      label.textContent = pattern.label;
+      button.append(preview, label);
+      button.addEventListener("click", () => setAbsorptionPattern(pattern.id));
+      patternButtonsEl.appendChild(button);
+    }
+    updateAbsorptionPatternUI();
+  }
+
   function updateConnectives() {
     for (const connective of gameState.connectives) {
       connective.open =
@@ -195,6 +249,10 @@ window.NAUTILUS = window.NAUTILUS || {};
 
     gameState.currentLevelIndex = index;
     gameState.levelElapsed = 0;
+    gameState.patternId = N.ABSORPTION_PATTERNS[level.initialPattern]
+      ? level.initialPattern
+      : "tidal";
+    updateAbsorptionPatternUI();
     gameState.nautilus = new N.Entities.NautilusVessel(
       level.nautilus,
       level.initialWavelength
@@ -301,6 +359,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameStatusTextEl.textContent = label;
     gameStatusEl.dataset.state = state;
     updateBallastControls();
+    updateAbsorptionPatternUI();
   }
 
   function changeBallast(chamber, direction) {
@@ -314,13 +373,14 @@ window.NAUTILUS = window.NAUTILUS || {};
 
   function focusTarget(target) {
     gameState.selectedTargetId = target.id;
+    const pattern = N.ABSORPTION_PATTERNS[target.patternId];
     for (const item of gameState.targets) {
       item.selected = item.id === target.id;
     }
     gameState.mousePos = { x: target.x, y: target.y };
     selectedNodeReadoutEl.textContent = `${target.locked ? "LOCKED" : "FOCUS"}: ${
       target.label
-    } · ${N.WAVELENGTHS[target.wavelength].nm}nm`;
+    } · ${N.WAVELENGTHS[target.wavelength].nm}nm · ${pattern.label}`;
     audio.playTone(360 + N.WAVELENGTHS[target.wavelength].spectrumPos * 2, 0.08);
   }
 
@@ -456,6 +516,9 @@ window.NAUTILUS = window.NAUTILUS || {};
     if (evt.key === "2") setWavelength("amber");
     if (evt.key === "3") setWavelength("emerald");
     if (evt.key === "4") setWavelength("violet");
+    const patternIndex = Number(evt.key) - 5;
+    const patternIds = Object.keys(N.ABSORPTION_PATTERNS);
+    if (patternIds[patternIndex]) setAbsorptionPattern(patternIds[patternIndex]);
     if (evt.code === "KeyQ" || evt.code === "KeyE") {
       const chamber = gameState.chambers.find(
         (item) => item.id === gameState.selectedChamberId
@@ -640,6 +703,7 @@ window.NAUTILUS = window.NAUTILUS || {};
   }
 
   // Initialize first level behind the menu overlay so the canvas is alive on load
+  buildAbsorptionPatternButtons();
   loadLevel(0);
   updateGameStatus();
   requestAnimationFrame(loop);

@@ -626,7 +626,26 @@ window.NAUTILUS = window.NAUTILUS || {};
   function drawTargets(ctx, targets) {
     for (const t of targets) {
       const wave = N.WAVELENGTHS[t.wavelength];
+      const pattern = N.ABSORPTION_PATTERNS[t.patternId];
       ctx.save();
+
+      if (t.feedbackState && t.feedbackTimer > 0) {
+        const feedbackColor =
+          t.feedbackState === "correct"
+            ? "#38f289"
+            : t.feedbackState === "blocked"
+              ? "#ffae2b"
+              : "#ff526b";
+        ctx.strokeStyle = feedbackColor;
+        ctx.shadowColor = feedbackColor;
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 3;
+        ctx.setLineDash(t.feedbackState === "incorrect" ? [4, 3] : []);
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.radius + 22, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
 
       if (t.selected || t.hovered) {
         ctx.strokeStyle = t.selected ? "#ffffff" : wave.color;
@@ -705,16 +724,48 @@ window.NAUTILUS = window.NAUTILUS || {};
       ctx.textBaseline = "middle";
       ctx.fillText(`${wave.nm}`, 0, 0);
 
+      const lineBand = ctx.createLinearGradient(-10, 0, 10, 0);
+      lineBand.addColorStop(0, "#b96bff");
+      lineBand.addColorStop(0.32, "#2cf5ff");
+      lineBand.addColorStop(0.63, "#38f289");
+      lineBand.addColorStop(1, "#ffae2b");
+      ctx.fillStyle = lineBand;
+      ctx.fillRect(-10, 8, 20, 5);
+      for (const position of pattern.lines) {
+        ctx.fillStyle = "#06101b";
+        ctx.fillRect(-10 + (20 * position) / 100 - 0.8, 7, 1.6, 7);
+      }
+
       ctx.restore();
 
-      if (t.selected || t.hovered) {
+      if (t.feedbackState && t.feedbackTimer > 0) {
+        const feedbackText =
+          t.feedbackState === "correct"
+            ? "PATTERN MATCH"
+            : t.feedbackState === "blocked"
+              ? "LOCK REQUIRED"
+              : `WRONG ${t.feedbackReason}`;
+        ctx.fillStyle =
+          t.feedbackState === "correct"
+            ? "#38f289"
+            : t.feedbackState === "blocked"
+              ? "#ffae2b"
+              : "#ff526b";
+        ctx.shadowColor = ctx.fillStyle;
+        ctx.shadowBlur = 8;
+        ctx.font = "700 9px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(feedbackText, t.x, t.y - t.radius - 20);
+        ctx.shadowBlur = 0;
+      } else if (t.selected || t.hovered) {
         ctx.fillStyle = "#ffffff";
         ctx.shadowColor = wave.color;
         ctx.shadowBlur = 8;
         ctx.font = "700 9px Segoe UI, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "bottom";
-        ctx.fillText(t.label, t.x, t.y - t.radius - 20);
+        ctx.fillText(`${t.label} · ${pattern.label}`, t.x, t.y - t.radius - 20);
         ctx.shadowBlur = 0;
       }
     }
@@ -767,6 +818,27 @@ window.NAUTILUS = window.NAUTILUS || {};
       ctx.moveTo(seg.x1, seg.y1);
       ctx.lineTo(seg.x2, seg.y2);
       ctx.stroke();
+
+      const pattern = N.ABSORPTION_PATTERNS[seg.patternId];
+      if (pattern && segmentLength > 14) {
+        const direction = Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1);
+        const halfNotch = 4.5;
+        ctx.globalCompositeOperation = "source-over";
+        ctx.strokeStyle = "rgba(3, 10, 18, 0.92)";
+        ctx.lineWidth = 2.2;
+        for (const position of pattern.lines) {
+          const progress = position / 100;
+          const x = seg.x1 + (seg.x2 - seg.x1) * progress;
+          const y = seg.y1 + (seg.y2 - seg.y1) * progress;
+          const nx = -Math.sin(direction) * halfNotch;
+          const ny = Math.cos(direction) * halfNotch;
+          ctx.beginPath();
+          ctx.moveTo(x - nx, y - ny);
+          ctx.lineTo(x + nx, y + ny);
+          ctx.stroke();
+        }
+        ctx.globalCompositeOperation = "lighter";
+      }
     }
 
     for (const imp of beamResult.impacts) {

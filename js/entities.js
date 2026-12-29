@@ -241,6 +241,7 @@ window.NAUTILUS = window.NAUTILUS || {};
       this.y = config.y;
       this.radius = config.radius || 24;
       this.wavelength = config.wavelength;
+      this.patternId = config.patternId || "tidal";
       this.requiredLock = config.requiredLock || null;
       this.label = config.label || "Spectral Node";
       this.resonance = 0; // 0.0 to 1.0
@@ -249,11 +250,21 @@ window.NAUTILUS = window.NAUTILUS || {};
       this.shielded = Boolean(config.requiredLock);
       this.selected = false;
       this.hovered = false;
+      this.feedbackState = null;
+      this.feedbackReason = "";
+      this.feedbackTimer = 0;
       this.pulsePhase = Math.random() * Math.PI * 2;
     }
 
     update(dt, lockMap) {
       this.pulsePhase += dt * 3.2;
+      if (this.feedbackTimer > 0) {
+        this.feedbackTimer = Math.max(0, this.feedbackTimer - dt);
+        if (this.feedbackTimer === 0) {
+          this.feedbackState = null;
+          this.feedbackReason = "";
+        }
+      }
       if (this.requiredLock && lockMap && lockMap[this.requiredLock]) {
         this.shielded = !lockMap[this.requiredLock].unlocked;
       } else {
