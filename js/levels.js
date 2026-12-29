@@ -14,7 +14,7 @@ NAUTILUS.LEVELS = [
     depth: "1,420 m",
     description:
       "Training dive: open the chamber link, aim through the prism, and match each elemental lock's absorption lines.",
-    hint: "C2 once → MID • Keep beam on prism • TIDAL → Hydro • ABYSSAL → Pyro",
+    hint: "C2 once • Aim at prism • 5 TIDAL → Hydro • 6 ABYSSAL → Pyro",
     initialWavelength: "cyan",
     initialPattern: "tidal",
     chambers: [
