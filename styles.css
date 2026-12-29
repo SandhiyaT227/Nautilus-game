@@ -376,16 +376,21 @@ body {
   font-weight: 700;
 }
 
-#btnHighFriction.active {
+.friction-btn[data-state="high"] {
   color: var(--amber);
   border-color: var(--amber);
   box-shadow: 0 0 7px rgba(255, 174, 43, 0.25);
 }
 
-#btnZeroFriction.active {
+.friction-btn[data-state="zero"] {
   color: var(--cyan);
   border-color: var(--cyan);
   box-shadow: 0 0 7px rgba(44, 245, 255, 0.25);
+}
+
+.friction-btn.current {
+  outline: 1px solid var(--text-main);
+  outline-offset: 1px;
 }
 
 .hint-inline {

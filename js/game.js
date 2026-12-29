@@ -21,8 +21,7 @@ window.NAUTILUS = window.NAUTILUS || {};
   const gameStatusTextEl = document.getElementById("gameStatusText");
   const frictionStatusEl = document.getElementById("frictionStatus");
   const frictionStatusTextEl = document.getElementById("frictionStatusText");
-  const btnHighFriction = document.getElementById("btnHighFriction");
-  const btnZeroFriction = document.getElementById("btnZeroFriction");
+  const frictionButtonsEl = document.getElementById("frictionButtons");
   const wavelengthReadoutEl = document.getElementById("wavelengthReadout");
   const spectrumMarkerEl = document.getElementById("spectrumMarker");
   const dispersionSliderEl = document.getElementById("dispersionSlider");
@@ -107,7 +106,6 @@ window.NAUTILUS = window.NAUTILUS || {};
     levelElapsed: 0,
     dispersion: 0.65,
     patternId: "tidal",
-    frictionState: "high",
     environment: "abyssal-trench",
     modeBeforeLevelSelect: N.GAME_STATES.MENU,
     nautilus: null,
@@ -129,6 +127,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     mousePos: { x: 480, y: 260 },
     activeOptical: null,
     selectedChamberId: null,
+    currentChamberId: null,
     selectedTargetId: null,
     lastTime: performance.now(),
   };
@@ -167,20 +166,96 @@ window.NAUTILUS = window.NAUTILUS || {};
     audio.playTone(320 + wave.spectrumPos * 3, 0.07, "sine", 0.04);
   }
 
-  function setFrictionState(state) {
-    if (state !== "high" && state !== "zero") return;
-    gameState.frictionState = state;
-    if (gameState.nautilus) {
+  function getCurrentChamber() {
+    if (!gameState.nautilus || gameState.chambers.length === 0) return null;
+    let closest = gameState.chambers[0];
+    let closestDistance = Infinity;
+
+    for (const chamber of gameState.chambers) {
+      const dx = Math.max(
+        chamber.x - gameState.nautilus.x,
+        0,
+        gameState.nautilus.x - (chamber.x + chamber.w)
+      );
+      const dy = Math.max(
+        chamber.y - gameState.nautilus.y,
+        0,
+        gameState.nautilus.y - (chamber.y + chamber.h)
+      );
+      const distance = Math.hypot(dx, dy);
+      if (distance < closestDistance) {
+        closest = chamber;
+        closestDistance = distance;
+      }
+    }
+    return closest;
+  }
+
+  function updateFrictionStatus() {
+    const chamber = gameState.chambers.find(
+      (item) => item.id === gameState.currentChamberId
+    );
+    const state = chamber ? chamber.frictionState : "high";
+    frictionStatusEl.dataset.state = state;
+    frictionStatusTextEl.textContent = `${chamber ? `${chamber.id.toUpperCase()} · ` : ""}${
+      state === "high" ? "HIGH" : "ZERO"
+    } FRICTION`;
+  }
+
+  function updateFrictionControls() {
+    frictionButtonsEl.innerHTML = "";
+    for (const chamber of gameState.chambers) {
+      const isCurrent = chamber.id === gameState.currentChamberId;
+      const frictionLabel =
+        chamber.frictionState === "high" ? "HIGH FRICTION" : "ZERO FRICTION";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `friction-btn${isCurrent ? " current" : ""}`;
+      button.dataset.chamberId = chamber.id;
+      button.dataset.state = chamber.frictionState;
+      button.textContent = `${chamber.id.toUpperCase()} · ${
+        chamber.frictionState === "high" ? "HIGH" : "ZERO"
+      }`;
+      button.setAttribute(
+        "aria-label",
+        `${chamber.label}: ${frictionLabel}${isCurrent ? ", current room" : ""}. Click to switch.`
+      );
+      button.setAttribute("aria-pressed", String(chamber.frictionState === "zero"));
+      if (isCurrent) button.setAttribute("aria-current", "true");
+      button.disabled = gameState.mode !== N.GAME_STATES.PLAYING;
+      frictionButtonsEl.appendChild(button);
+    }
+  }
+
+  function syncCurrentChamber() {
+    const chamber = getCurrentChamber();
+    if (!chamber || chamber.id === gameState.currentChamberId) return;
+    gameState.currentChamberId = chamber.id;
+    gameState.nautilus.setFrictionState(chamber.frictionState);
+    updateFrictionStatus();
+    updateFrictionControls();
+  }
+
+  function setChamberFriction(chamber, state) {
+    if (!chamber || (state !== "high" && state !== "zero")) return;
+    chamber.frictionState = state;
+    if (chamber.id === gameState.currentChamberId && gameState.nautilus) {
       gameState.nautilus.setFrictionState(state);
     }
+    updateFrictionStatus();
+    updateFrictionControls();
+    audio.playTone(state === "high" ? 360 : 620, 0.08, "triangle", 0.06);
+  }
 
-    const isHigh = state === "high";
-    frictionStatusEl.dataset.state = state;
-    frictionStatusTextEl.textContent = isHigh ? "HIGH FRICTION" : "ZERO FRICTION";
-    btnHighFriction.classList.toggle("active", isHigh);
-    btnHighFriction.setAttribute("aria-pressed", String(isHigh));
-    btnZeroFriction.classList.toggle("active", !isHigh);
-    btnZeroFriction.setAttribute("aria-pressed", String(!isHigh));
+  function toggleCurrentRoomFriction() {
+    const chamber = gameState.chambers.find(
+      (item) => item.id === gameState.currentChamberId
+    );
+    if (!chamber) return;
+    setChamberFriction(
+      chamber,
+      chamber.frictionState === "high" ? "zero" : "high"
+    );
   }
 
   function updateAbsorptionPatternUI() {

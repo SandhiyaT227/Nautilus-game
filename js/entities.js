@@ -36,16 +36,33 @@ window.NAUTILUS = window.NAUTILUS || {};
       };
     }
 
-    isBlockedAt(nx, ny, obstacles) {
+    isBlockedAt(nx, ny, obstacles, connectives, axis) {
       for (const obs of obstacles) {
         if (Math.hypot(nx - obs.x, ny - obs.y) < this.radius + obs.radius + 4) {
           return true;
         }
       }
+
+      if (axis === "x") {
+        for (const connective of connectives || []) {
+          const doorCenterY = (connective.y1 + connective.y2) / 2;
+          const openingHalfHeight = 48 - this.radius;
+          const canPass =
+            connective.open &&
+            Math.abs(ny - doorCenterY) <= openingHalfHeight;
+          if (
+            Math.abs(nx - connective.x) < this.radius + 4 &&
+            !canPass
+          ) {
+            return true;
+          }
+        }
+      }
+
       return false;
     }
 
-    update(dt, keys, mousePos, obstacles) {
+    update(dt, keys, mousePos, obstacles, connectives = []) {
       this.bobPhase += dt * 2.2;
 
       let ix = 0;
@@ -93,14 +110,14 @@ window.NAUTILUS = window.NAUTILUS || {};
 
       // Axis-separated movement for smooth obstacle sliding
       const tryX = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, this.x + this.vx * dt));
-      if (!this.isBlockedAt(tryX, this.y, obstacles)) {
+      if (!this.isBlockedAt(tryX, this.y, obstacles, connectives, "x")) {
         this.x = tryX;
       } else {
         this.vx = 0;
       }
 
       const tryY = Math.max(this.bounds.minY, Math.min(this.bounds.maxY, this.y + this.vy * dt));
-      if (!this.isBlockedAt(this.x, tryY, obstacles)) {
+      if (!this.isBlockedAt(this.x, tryY, obstacles, connectives, "y")) {
         this.y = tryY;
       } else {
         this.vy = 0;

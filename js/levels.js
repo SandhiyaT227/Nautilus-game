@@ -22,14 +22,14 @@ NAUTILUS.LEVELS = [
     initialWavelength: "cyan",
     initialPattern: "tidal",
     chambers: [
-      { id: "c1", x: 24, y: 24, w: 432, h: 454, label: "CHAMBER I • TRENCH ENTRY", ballastLevel: 1 },
-      { id: "c2", x: 468, y: 24, w: 468, h: 454, label: "CHAMBER II • BEACON GALLERY", ballastLevel: 0 },
+      { id: "c1", x: 24, y: 24, w: 432, h: 454, label: "CHAMBER I • TRENCH ENTRY", ballastLevel: 1, frictionState: "high" },
+      { id: "c2", x: 468, y: 24, w: 468, h: 454, label: "CHAMBER II • BEACON GALLERY", ballastLevel: 0, frictionState: "zero" },
     ],
     nautilus: {
       x: 140,
       y: 260,
       angle: 0,
-      bounds: { minX: 72, maxX: 414, minY: 74, maxY: 432 },
+      bounds: { minX: 72, maxX: 888, minY: 74, maxY: 432 },
     },
     obstacles: [],
     mirrors: [],
@@ -83,15 +83,15 @@ NAUTILUS.LEVELS = [
     initialWavelength: "emerald",
     initialPattern: "vent",
     chambers: [
-      { id: "c1", x: 24, y: 24, w: 256, h: 454, label: "CHAMBER I • GEYSER APPROACH", ballastLevel: 2 },
-      { id: "c2", x: 292, y: 24, w: 348, h: 454, label: "CHAMBER II • PRISM FOUNDRY", ballastLevel: 0 },
-      { id: "c3", x: 652, y: 24, w: 284, h: 454, label: "CHAMBER III • OBSIDIAN VAULT", ballastLevel: 1 },
+      { id: "c1", x: 24, y: 24, w: 256, h: 454, label: "CHAMBER I • GEYSER APPROACH", ballastLevel: 2, frictionState: "high" },
+      { id: "c2", x: 292, y: 24, w: 348, h: 454, label: "CHAMBER II • PRISM FOUNDRY", ballastLevel: 0, frictionState: "zero" },
+      { id: "c3", x: 652, y: 24, w: 284, h: 454, label: "CHAMBER III • OBSIDIAN VAULT", ballastLevel: 1, frictionState: "high" },
     ],
     nautilus: {
       x: 125,
       y: 260,
       angle: 0,
-      bounds: { minX: 72, maxX: 245, minY: 74, maxY: 432 },
+      bounds: { minX: 72, maxX: 888, minY: 74, maxY: 432 },
     },
     obstacles: [
       { x: 380, y: 145, radius: 34, label: "Basalt Vent Stack" },
