@@ -247,6 +247,8 @@ window.NAUTILUS = window.NAUTILUS || {};
       this.locked = false;
       this.hitThisFrame = false;
       this.shielded = Boolean(config.requiredLock);
+      this.selected = false;
+      this.hovered = false;
       this.pulsePhase = Math.random() * Math.PI * 2;
     }
 

@@ -77,6 +77,8 @@
             <div><strong>Steer Vessel:</strong> W A S D / Arrows</div>
             <div><strong>Rotate Mirrors:</strong> Click or Drag</div>
             <div><strong>Tune Wavelength:</strong> Keys 1–4 or Dock</div>
+            <div><strong>Equalize Ballast:</strong> Click valves or Q / E</div>
+            <div><strong>Focus Beacon:</strong> Click a crystal node</div>
           </div>
           <div class="overlay-buttons">
             <button id="btnStartGame" class="primary-btn">Dive to Sector 01</button>
@@ -139,6 +141,13 @@
         <div class="dock-header">
           <span class="dock-title">ELEMENTAL LOCKS &amp; LIGHT PATHS</span>
           <span class="hint-inline" id="hintText">Aim with mouse • Drag mirrors/prisms • Keys 1–4</span>
+        </div>
+        <div class="network-controls">
+          <div class="network-readouts">
+            <span class="connective-status" id="connectiveStatus">CHAMBER LINKS: 0 / 2 OPEN</span>
+            <span class="selected-node-readout" id="selectedNodeReadout">Click a beacon to focus it</span>
+          </div>
+          <div class="ballast-controls" id="ballastControls" aria-label="Chamber ballast controls"></div>
         </div>
         <div class="locks-strip" id="locksStrip"></div>
       </div>

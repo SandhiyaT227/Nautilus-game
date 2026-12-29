@@ -101,6 +101,24 @@ window.NAUTILUS = window.NAUTILUS || {};
         }
       }
 
+      // Closed chamber links stop the beam at their pressure bulkheads.
+      for (const connective of levelState.connectives || []) {
+        if (connective.open) continue;
+        const hit = intersectRaySegment(
+          ray.ox,
+          ray.oy,
+          ray.dx,
+          ray.dy,
+          connective.x,
+          connective.y1,
+          connective.x,
+          connective.y2
+        );
+        if (hit && hit.t < closest.t) {
+          closest = { t: hit.t, type: "connective", entity: connective, hit };
+        }
+      }
+
       // Check obstacles
       for (const obs of levelState.obstacles) {
         const hit = intersectRayCircle(ray.ox, ray.oy, ray.dx, ray.dy, obs.x, obs.y, obs.radius);
@@ -173,6 +191,8 @@ window.NAUTILUS = window.NAUTILUS || {};
 
       if (closest.type === "obstacle") {
         impacts.push({ x: endX, y: endY, color: waveColor });
+      } else if (closest.type === "connective") {
+        impacts.push({ x: endX, y: endY, color: "#ffae2b" });
       } else if (closest.type === "target") {
         const target = closest.entity;
         if (target.wavelength === ray.wavelength) {

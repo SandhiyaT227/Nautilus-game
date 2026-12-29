@@ -21,6 +21,9 @@ window.NAUTILUS = window.NAUTILUS || {};
   const spectrumMarkerEl = document.getElementById("spectrumMarker");
   const hintTextEl = document.getElementById("hintText");
   const locksStripEl = document.getElementById("locksStrip");
+  const ballastControlsEl = document.getElementById("ballastControls");
+  const connectiveStatusEl = document.getElementById("connectiveStatus");
+  const selectedNodeReadoutEl = document.getElementById("selectedNodeReadout");
   const waveButtons = Array.from(document.querySelectorAll(".wave-btn"));
 
   const menuOverlay = document.getElementById("menuOverlay");
@@ -95,6 +98,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     modeBeforeLevelSelect: N.GAME_STATES.MENU,
     nautilus: null,
     chambers: [],
+    connectives: [],
     obstacles: [],
     mirrors: [],
     prisms: [],
@@ -110,6 +114,8 @@ window.NAUTILUS = window.NAUTILUS || {};
     keys: {},
     mousePos: { x: 480, y: 260 },
     activeOptical: null,
+    selectedChamberId: null,
+    selectedTargetId: null,
     lastTime: performance.now(),
   };
 
@@ -147,6 +153,39 @@ window.NAUTILUS = window.NAUTILUS || {};
     audio.playTone(320 + wave.spectrumPos * 3, 0.07, "sine", 0.04);
   }
 
+  function updateConnectives() {
+    for (const connective of gameState.connectives) {
+      connective.open =
+        connective.left.ballastLevel === connective.right.ballastLevel;
+    }
+
+    const openCount = gameState.connectives.filter((link) => link.open).length;
+    connectiveStatusEl.textContent = `CHAMBER LINKS: ${openCount} / ${gameState.connectives.length} OPEN`;
+    connectiveStatusEl.dataset.open = String(openCount === gameState.connectives.length);
+  }
+
+  function updateBallastControls() {
+    const ballastNames = ["LOW", "MID", "HIGH"];
+    ballastControlsEl.innerHTML = "";
+    for (const chamber of gameState.chambers) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ballast-btn";
+      button.dataset.chamberId = chamber.id;
+      button.textContent = `${chamber.id.toUpperCase()} · ${ballastNames[chamber.ballastLevel]}`;
+      button.title = `${chamber.label}: ballast ${ballastNames[chamber.ballastLevel]}. Click to increase.`;
+      button.setAttribute("aria-label", button.title);
+      button.setAttribute(
+        "aria-pressed",
+        String(chamber.id === gameState.selectedChamberId)
+      );
+      button.disabled = gameState.mode !== N.GAME_STATES.PLAYING;
+      ballastControlsEl.appendChild(button);
+    }
+
+    updateConnectives();
+  }
+
   function loadLevel(index) {
     const level = N.LEVELS[index];
     if (!level) return;
@@ -157,7 +196,30 @@ window.NAUTILUS = window.NAUTILUS || {};
       level.nautilus,
       level.initialWavelength
     );
-    gameState.chambers = level.chambers || [];
+    gameState.chambers = (level.chambers || []).map((chamber) => ({
+      ...chamber,
+      ballastLevel: Number.isInteger(chamber.ballastLevel)
+        ? chamber.ballastLevel
+        : 1,
+      ballastX: chamber.x + chamber.w / 2,
+      ballastY: chamber.y + chamber.h - 34,
+    }));
+    gameState.connectives = gameState.chambers.slice(0, -1).map((left, index) => {
+      const right = gameState.chambers[index + 1];
+      return {
+        id: `${left.id}-${right.id}`,
+        left,
+        right,
+        x: (left.x + left.w + right.x) / 2,
+        y1: Math.max(left.y, right.y) + 4,
+        y2: Math.min(left.y + left.h, right.y + right.h) - 4,
+        open: false,
+      };
+    });
+    gameState.selectedChamberId = gameState.chambers[0]
+      ? gameState.chambers[0].id
+      : null;
+    gameState.selectedTargetId = null;
     gameState.obstacles = level.obstacles.map((o) => ({ ...o }));
     gameState.mirrors = level.mirrors.map((m) => new N.Entities.Mirror(m));
     gameState.prisms = level.prisms.map((p) => new N.Entities.Prism(p));
@@ -178,10 +240,12 @@ window.NAUTILUS = window.NAUTILUS || {};
     ).padStart(2, "0")}`;
     depthValueEl.textContent = level.depth;
     hintTextEl.textContent = level.hint;
+    selectedNodeReadoutEl.textContent = "Click a beacon to focus it";
 
     setWavelength(level.initialWavelength);
     updateHudStats();
     updateTimer();
+    updateBallastControls();
   }
 
   function updateHudStats() {
@@ -229,6 +293,28 @@ window.NAUTILUS = window.NAUTILUS || {};
     const [label, state] = statusByMode[gameState.mode];
     gameStatusTextEl.textContent = label;
     gameStatusEl.dataset.state = state;
+    updateBallastControls();
+  }
+
+  function changeBallast(chamber, direction) {
+    if (!chamber || gameState.mode !== N.GAME_STATES.PLAYING) return;
+    chamber.ballastLevel =
+      (chamber.ballastLevel + direction + 3) % 3;
+    gameState.selectedChamberId = chamber.id;
+    updateBallastControls();
+    audio.playTone(260 + chamber.ballastLevel * 90, 0.09, "triangle", 0.06);
+  }
+
+  function focusTarget(target) {
+    gameState.selectedTargetId = target.id;
+    for (const item of gameState.targets) {
+      item.selected = item.id === target.id;
+    }
+    gameState.mousePos = { x: target.x, y: target.y };
+    selectedNodeReadoutEl.textContent = `${target.locked ? "LOCKED" : "FOCUS"}: ${
+      target.label
+    } · ${N.WAVELENGTHS[target.wavelength].nm}nm`;
+    audio.playTone(360 + N.WAVELENGTHS[target.wavelength].spectrumPos * 2, 0.08);
   }
 
   function buildLevelSelectCards() {
@@ -253,13 +339,28 @@ window.NAUTILUS = window.NAUTILUS || {};
 
   function getCanvasCoords(evt) {
     const rect = canvas.getBoundingClientRect();
-    const scaleX = N.CANVAS_WIDTH / rect.width;
-    const scaleY = N.CANVAS_HEIGHT / rect.height;
+    const scale = Math.min(
+      rect.width / N.CANVAS_WIDTH,
+      rect.height / N.CANVAS_HEIGHT
+    );
+    const renderedWidth = N.CANVAS_WIDTH * scale;
+    const renderedHeight = N.CANVAS_HEIGHT * scale;
+    const offsetX = (rect.width - renderedWidth) / 2;
+    const offsetY = (rect.height - renderedHeight) / 2;
     return {
-      x: (evt.clientX - rect.left) * scaleX,
-      y: (evt.clientY - rect.top) * scaleY,
+      x: (evt.clientX - rect.left - offsetX) / scale,
+      y: (evt.clientY - rect.top - offsetY) / scale,
     };
   }
+
+  ballastControlsEl.addEventListener("click", (evt) => {
+    const button = evt.target.closest("[data-chamber-id]");
+    if (!button) return;
+    const chamber = gameState.chambers.find(
+      (item) => item.id === button.dataset.chamberId
+    );
+    changeBallast(chamber, 1);
+  });
 
   // Mouse & Mirror Interaction
   canvas.addEventListener("mousemove", (evt) => {
@@ -275,16 +376,47 @@ window.NAUTILUS = window.NAUTILUS || {};
     }
 
     let anyHover = false;
+    let anyOpticalHover = false;
+    for (const target of gameState.targets) {
+      target.hovered =
+        Math.hypot(pos.x - target.x, pos.y - target.y) <= target.radius + 12;
+      if (target.hovered) anyHover = true;
+    }
+    for (const chamber of gameState.chambers) {
+      chamber.ballastHovered =
+        Math.hypot(pos.x - chamber.ballastX, pos.y - chamber.ballastY) <= 24;
+      if (chamber.ballastHovered) anyHover = true;
+    }
     for (const item of [...gameState.mirrors, ...gameState.prisms]) {
       item.hovered = item.containsPoint(pos.x, pos.y);
-      if (item.hovered) anyHover = true;
+      if (item.hovered) anyOpticalHover = true;
     }
-    canvas.style.cursor = anyHover ? "grab" : "crosshair";
+    canvas.style.cursor = anyOpticalHover
+      ? "grab"
+      : anyHover
+        ? "pointer"
+        : "crosshair";
   });
 
   canvas.addEventListener("mousedown", (evt) => {
     if (gameState.mode !== N.GAME_STATES.PLAYING) return;
     const pos = getCanvasCoords(evt);
+
+    const target = gameState.targets.find(
+      (item) => Math.hypot(pos.x - item.x, pos.y - item.y) <= item.radius + 12
+    );
+    if (target) {
+      focusTarget(target);
+      return;
+    }
+
+    const chamber = gameState.chambers.find(
+      (item) => Math.hypot(pos.x - item.ballastX, pos.y - item.ballastY) <= 24
+    );
+    if (chamber) {
+      changeBallast(chamber, 1);
+      return;
+    }
 
     for (const item of [...gameState.mirrors, ...gameState.prisms]) {
       if (item.containsPoint(pos.x, pos.y)) {
@@ -312,10 +444,17 @@ window.NAUTILUS = window.NAUTILUS || {};
 
     if (gameState.mode !== N.GAME_STATES.PLAYING) return;
 
+    if (evt.repeat && (evt.code === "KeyQ" || evt.code === "KeyE")) return;
     if (evt.key === "1") setWavelength("cyan");
     if (evt.key === "2") setWavelength("amber");
     if (evt.key === "3") setWavelength("emerald");
     if (evt.key === "4") setWavelength("violet");
+    if (evt.code === "KeyQ" || evt.code === "KeyE") {
+      const chamber = gameState.chambers.find(
+        (item) => item.id === gameState.selectedChamberId
+      );
+      changeBallast(chamber, evt.code === "KeyQ" ? -1 : 1);
+    }
     if (evt.code === "KeyR") loadLevel(gameState.currentLevelIndex);
   });
 

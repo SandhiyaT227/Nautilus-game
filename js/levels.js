@@ -13,13 +13,13 @@ NAUTILUS.LEVELS = [
     title: "The Abyssal Prism",
     depth: "1,420 m",
     description:
-      "Power the Hydro (480nm) and Pyro (590nm) elemental locks in Chamber II to open the light paths into the Resonance Vault.",
-    hint: "Aim with mouse • W/A/S/D to steer • Drag mirrors to rotate • Keys 1–2 for Hydro/Pyro",
+      "Match neighboring chamber ballast levels to open links, then power the Hydro (480nm) and Pyro (590nm) locks.",
+    hint: "Q/E or click ballast to align links • W/A/S/D steer • Drag mirrors • Keys 1–2 Hydro/Pyro",
     initialWavelength: "cyan",
     chambers: [
-      { id: "c1", x: 24, y: 24, w: 268, h: 454, label: "CHAMBER I • EMITTER BAY" },
-      { id: "c2", x: 304, y: 24, w: 336, h: 454, label: "CHAMBER II • RELAY CHAMBER" },
-      { id: "c3", x: 652, y: 24, w: 284, h: 454, label: "CHAMBER III • RESONANCE VAULT" },
+      { id: "c1", x: 24, y: 24, w: 268, h: 454, label: "CHAMBER I • EMITTER BAY", ballastLevel: 0 },
+      { id: "c2", x: 304, y: 24, w: 336, h: 454, label: "CHAMBER II • RELAY CHAMBER", ballastLevel: 1 },
+      { id: "c3", x: 652, y: 24, w: 284, h: 454, label: "CHAMBER III • RESONANCE VAULT", ballastLevel: 2 },
     ],
     nautilus: {
       x: 135,
@@ -79,13 +79,13 @@ NAUTILUS.LEVELS = [
     title: "Trench of Refracted Echoes",
     depth: "2,860 m",
     description:
-      "Rotate the Dispersion Prism and mirrors to unlock Bio, Aether, and Hydro elemental locks across all three chambers.",
-    hint: "Drag the triangular Prism or brass Mirrors to redirect beams • Match the 530nm Bio Filter",
+      "Open links by matching neighboring ballast, then rotate the Dispersion Prism and mirrors to unlock all three locks.",
+    hint: "Q/E or click ballast to open links • Drag prism/mirrors • Click beacon to focus • Match 530nm Bio",
     initialWavelength: "emerald",
     chambers: [
-      { id: "c1", x: 24, y: 24, w: 256, h: 454, label: "CHAMBER I • EMITTER BAY" },
-      { id: "c2", x: 292, y: 24, w: 348, h: 454, label: "CHAMBER II • PRISM CHAMBER" },
-      { id: "c3", x: 652, y: 24, w: 284, h: 454, label: "CHAMBER III • ABYSSAL VAULT" },
+      { id: "c1", x: 24, y: 24, w: 256, h: 454, label: "CHAMBER I • EMITTER BAY", ballastLevel: 2 },
+      { id: "c2", x: 292, y: 24, w: 348, h: 454, label: "CHAMBER II • PRISM CHAMBER", ballastLevel: 0 },
+      { id: "c3", x: 652, y: 24, w: 284, h: 454, label: "CHAMBER III • ABYSSAL VAULT", ballastLevel: 1 },
     ],
     nautilus: {
       x: 125,

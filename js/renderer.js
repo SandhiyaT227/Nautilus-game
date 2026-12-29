@@ -444,6 +444,79 @@ window.NAUTILUS = window.NAUTILUS || {};
     ctx.restore();
   }
 
+  function drawChamberNetwork(ctx, chambers, connectives, selectedChamberId, time) {
+    const ballastNames = ["LOW", "MID", "HIGH"];
+    const ballastColors = ["#2cf5ff", "#ffae2b", "#b96bff"];
+
+    ctx.save();
+    for (const connective of connectives || []) {
+      const color = connective.open ? "#38f289" : "#ffae2b";
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = connective.open ? 9 : 3;
+      ctx.lineWidth = connective.open ? 2.5 : 1.5;
+      ctx.setLineDash(connective.open ? [] : [6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(connective.left.ballastX + 16, connective.left.ballastY);
+      ctx.lineTo(connective.right.ballastX - 16, connective.right.ballastY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (connective.open) {
+        const centerY = (connective.y1 + connective.y2) / 2;
+        ctx.fillStyle = "rgba(56, 242, 137, 0.72)";
+        ctx.fillRect(connective.x - 2, centerY - 24, 4, 48);
+      } else {
+        ctx.strokeStyle = "rgba(255, 174, 43, 0.68)";
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 5]);
+        ctx.beginPath();
+        ctx.moveTo(connective.x, connective.y1);
+        ctx.lineTo(connective.x, connective.y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    for (const chamber of chambers || []) {
+      const color = ballastColors[chamber.ballastLevel];
+      const selected = chamber.id === selectedChamberId;
+      const pulse = 1 + Math.sin(time * 2.4 + chamber.ballastLevel) * 0.06;
+      ctx.save();
+      ctx.translate(chamber.ballastX, chamber.ballastY);
+      ctx.scale(pulse, pulse);
+      ctx.shadowColor = color;
+      ctx.shadowBlur = selected || chamber.ballastHovered ? 14 : 7;
+      ctx.fillStyle = "rgba(5, 14, 24, 0.96)";
+      ctx.strokeStyle = selected ? "#ffffff" : color;
+      ctx.lineWidth = selected ? 2.5 : 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = color;
+      ctx.font = "700 11px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(String(chamber.ballastLevel + 1), 0, 0);
+      ctx.restore();
+
+      ctx.fillStyle = selected ? "#ffffff" : color;
+      ctx.font = "700 8px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillText(
+        `BALLAST ${ballastNames[chamber.ballastLevel]}`,
+        chamber.ballastX,
+        chamber.ballastY + 22
+      );
+    }
+    ctx.restore();
+  }
+
   function drawLightPaths(ctx, lightPaths, lockMap, time) {
     if (!lightPaths) return;
     ctx.save();
@@ -555,6 +628,18 @@ window.NAUTILUS = window.NAUTILUS || {};
       const wave = N.WAVELENGTHS[t.wavelength];
       ctx.save();
 
+      if (t.selected || t.hovered) {
+        ctx.strokeStyle = t.selected ? "#ffffff" : wave.color;
+        ctx.shadowColor = wave.color;
+        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2;
+        ctx.setLineDash(t.selected ? [] : [4, 4]);
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.radius + 17, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
       // Outer resonance progress ring
       ctx.strokeStyle = t.shielded ? "rgba(255, 110, 110, 0.28)" : "rgba(255, 255, 255, 0.12)";
       ctx.lineWidth = 4;
@@ -621,6 +706,17 @@ window.NAUTILUS = window.NAUTILUS || {};
       ctx.fillText(`${wave.nm}`, 0, 0);
 
       ctx.restore();
+
+      if (t.selected || t.hovered) {
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = wave.color;
+        ctx.shadowBlur = 8;
+        ctx.font = "700 9px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(t.label, t.x, t.y - t.radius - 20);
+        ctx.shadowBlur = 0;
+      }
     }
   }
 
@@ -772,6 +868,13 @@ window.NAUTILUS = window.NAUTILUS || {};
     drawMirrors(ctx, state.mirrors);
     drawLocks(ctx, state.locks);
     drawTargets(ctx, state.targets);
+    drawChamberNetwork(
+      ctx,
+      state.chambers,
+      state.connectives,
+      state.selectedChamberId,
+      time
+    );
     if (state.beamResult) {
       drawBeams(ctx, state.beamResult);
     }
