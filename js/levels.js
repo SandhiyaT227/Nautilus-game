@@ -32,6 +32,12 @@ NAUTILUS.LEVELS = [
     ],
     prisms: [],
     filters: [],
+    vents: [
+      { x: 185, y: 548, width: 42, height: 54, style: "mineral" },
+      { x: 430, y: 552, width: 52, height: 66, style: "magma" },
+      { x: 690, y: 546, width: 38, height: 48, style: "mineral" },
+      { x: 865, y: 550, width: 46, height: 60, style: "magma" },
+    ],
     targets: [
       {
         x: 785,
@@ -78,6 +84,12 @@ NAUTILUS.LEVELS = [
     ],
     filters: [
       { x: 645, y: 145, length: 92, angle: Math.PI / 2, wavelength: "emerald" },
+    ],
+    vents: [
+      { x: 150, y: 550, width: 48, height: 64, style: "magma" },
+      { x: 345, y: 554, width: 36, height: 46, style: "mineral" },
+      { x: 615, y: 550, width: 54, height: 72, style: "magma" },
+      { x: 845, y: 548, width: 44, height: 56, style: "mineral" },
     ],
     targets: [
       {

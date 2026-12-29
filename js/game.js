@@ -91,8 +91,12 @@ window.NAUTILUS = window.NAUTILUS || {};
     mirrors: [],
     prisms: [],
     filters: [],
-    targets: [],
+    vents: [],
+    targets: [
+      // populated per level
+    ],
     particles: [],
+    drifters: [],
     beamResult: null,
     keys: {},
     mousePos: { x: 480, y: 280 },
@@ -100,10 +104,15 @@ window.NAUTILUS = window.NAUTILUS || {};
     lastTime: performance.now(),
   };
 
-  // Populate ambient particles
-  for (let i = 0; i < 42; i++) {
+  // Populate ambient particles & deep-sea drifters
+  for (let i = 0; i < 64; i++) {
     gameState.particles.push(
       new N.Entities.AmbientParticle(N.CANVAS_WIDTH, N.CANVAS_HEIGHT)
+    );
+  }
+  for (let i = 0; i < 3; i++) {
+    gameState.drifters.push(
+      new N.Entities.DeepSeaDrifter(N.CANVAS_WIDTH, N.CANVAS_HEIGHT)
     );
   }
 
@@ -142,6 +151,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     gameState.mirrors = level.mirrors.map((m) => new N.Entities.Mirror(m));
     gameState.prisms = level.prisms.map((p) => new N.Entities.Prism(p));
     gameState.filters = level.filters.map((f) => new N.Entities.SpectralFilter(f));
+    gameState.vents = (level.vents || []).map((v) => new N.Entities.HydrothermalVent(v));
     gameState.targets = level.targets.map((t) => new N.Entities.TargetNode(t));
     gameState.activeMirror = null;
 
@@ -330,6 +340,12 @@ window.NAUTILUS = window.NAUTILUS || {};
 
     for (const p of gameState.particles) {
       p.update(dt);
+    }
+    for (const d of gameState.drifters) {
+      d.update(dt);
+    }
+    for (const v of gameState.vents) {
+      v.update(dt);
     }
 
     if (gameState.mode !== N.GAME_STATES.PLAYING) return;

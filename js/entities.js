@@ -187,18 +187,105 @@ window.NAUTILUS = window.NAUTILUS || {};
     reset(randomY = false) {
       this.x = Math.random() * this.width;
       this.y = randomY ? Math.random() * this.height : this.height + 10;
-      this.size = 0.8 + Math.random() * 2.2;
-      this.speedY = -(8 + Math.random() * 20);
-      this.driftX = (Math.random() - 0.5) * 10;
-      this.alpha = 0.15 + Math.random() * 0.4;
+      this.isBiolume = Math.random() < 0.28;
+      this.size = this.isBiolume ? 1.4 + Math.random() * 2.2 : 0.8 + Math.random() * 1.6;
+      this.speedY = -(6 + Math.random() * 18);
+      this.driftX = (Math.random() - 0.5) * 12;
+      this.alpha = 0.14 + Math.random() * 0.42;
+      this.phase = Math.random() * Math.PI * 2;
+      const biolumeColors = ["44, 245, 255", "56, 242, 137", "185, 107, 255"];
+      this.rgb = this.isBiolume
+        ? biolumeColors[Math.floor(Math.random() * biolumeColors.length)]
+        : "180, 235, 255";
     }
 
     update(dt) {
-      this.x += this.driftX * dt;
+      this.phase += dt * 2.4;
+      this.x += (this.driftX + Math.sin(this.phase) * 4) * dt;
       this.y += this.speedY * dt;
       if (this.y < -10 || this.x < -10 || this.x > this.width + 10) {
         this.reset(false);
       }
+    }
+  }
+
+  class HydrothermalVent {
+    constructor(config) {
+      this.x = config.x;
+      this.y = config.y;
+      this.width = config.width || 44;
+      this.height = config.height || 58;
+      this.style = config.style || "magma"; // "magma" or "mineral"
+      this.pulsePhase = Math.random() * Math.PI * 2;
+      this.plume = [];
+      this.spawnTimer = 0;
+
+      // Pre-seed a few rising plume particles
+      for (let i = 0; i < 8; i++) {
+        this.spawnPlumeParticle(true);
+      }
+    }
+
+    spawnPlumeParticle(preseed = false) {
+      const mouthY = this.y - this.height;
+      const life = 2.4 + Math.random() * 1.8;
+      const age = preseed ? Math.random() * life : 0;
+      const speedY = -(24 + Math.random() * 26);
+      this.plume.push({
+        x: this.x + (Math.random() - 0.5) * (this.width * 0.28),
+        y: mouthY + age * speedY,
+        vx: (Math.random() - 0.5) * 10,
+        vy: speedY,
+        size: 1.8 + Math.random() * 3.4,
+        age,
+        life,
+        swayPhase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    update(dt) {
+      this.pulsePhase += dt * 2.8;
+      this.spawnTimer += dt;
+      if (this.spawnTimer >= 0.18) {
+        this.spawnTimer = 0;
+        if (this.plume.length < 18) {
+          this.spawnPlumeParticle(false);
+        }
+      }
+
+      for (let i = this.plume.length - 1; i >= 0; i--) {
+        const p = this.plume[i];
+        p.age += dt;
+        p.swayPhase += dt * 2.5;
+        p.x += (p.vx + Math.sin(p.swayPhase) * 9) * dt;
+        p.y += p.vy * dt;
+        if (p.age >= p.life) {
+          this.plume.splice(i, 1);
+        }
+      }
+    }
+  }
+
+  class DeepSeaDrifter {
+    constructor(width, height) {
+      this.width = width;
+      this.height = height;
+      this.x = Math.random() * width;
+      this.y = 70 + Math.random() * (height - 180);
+      this.size = 10 + Math.random() * 10;
+      this.vx = (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 8);
+      this.phase = Math.random() * Math.PI * 2;
+      const colors = ["44, 245, 255", "185, 107, 255", "56, 242, 137"];
+      this.rgb = colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    update(dt) {
+      this.phase += dt * 2.1;
+      this.x += this.vx * dt;
+      this.y += Math.sin(this.phase) * 7 * dt;
+
+      if (this.x < -40) this.x = this.width + 40;
+      if (this.x > this.width + 40) this.x = -40;
     }
   }
 
@@ -209,5 +296,7 @@ window.NAUTILUS = window.NAUTILUS || {};
     SpectralFilter,
     TargetNode,
     AmbientParticle,
+    HydrothermalVent,
+    DeepSeaDrifter,
   };
 })(window.NAUTILUS);
